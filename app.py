@@ -6,7 +6,7 @@ from flask import Flask, request, render_template, Response
 from waitress import serve
 from contract import require, validate, parse, events, digest, Invalid
 from repository import Repository, MB
-from engine import evaluate, policy, V
+from engine import evaluate, policy, V, lookup
 import demo, reports, laboratory, audit
 
 
@@ -274,7 +274,7 @@ def create(roots, dbfile, port=8765, guided=False):
                 return dict(events=log)
             start = time.monotonic()
             base, head = d["base"], d["candidate"]
-            log = events(d.get("events", []))
+            log = safe(events(d.get("events", [])))
             claims = safe(audit.validate_claims(d.pop("claims", []), c))
             binding = digest([key, base, head, h, log, claims])
             if op == "preview":
@@ -325,6 +325,19 @@ def create(roots, dbfile, port=8765, guided=False):
             }
             rows, sigs = evaluate(repo, c, issues, seen)
             audit.annotate(rows, c, changes, log, claims, head)
+            if guided and key == "demo":
+                for r in rows:
+                    for x in r["checks"]:
+                        a = c["checks"][int(x["id"][1:]) - 1]
+                        if a["type"] == "jsonEquals" and x["reason"] in (
+                            "Typed value matched",
+                            "Typed value mismatch",
+                        ):
+                            obj = lookup(
+                                parse(repo.read(repo.trees[1][a["path"]])), a["pointer"]
+                            )
+                            if type(obj) == bool:
+                                x["observed"] = obj
             now = datetime.now(timezone.utc).isoformat()
             failures = iter(sigs)
             for row in rows:
@@ -364,6 +377,11 @@ def create(roots, dbfile, port=8765, guided=False):
                 candidate=head,
                 contract="contract-" + digest(c["id"])[:12],
                 hash=h,
+                claimSummary={
+                    result: sum(r["audit"]["result"] == result for r in rows)
+                    for result in {r["audit"]["result"] for r in rows}
+                },
+                suppliedClaims=len(claims),
                 rows=rows,
                 risks=issues,
                 agents=agents,

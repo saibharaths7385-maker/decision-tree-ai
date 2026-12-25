@@ -20,6 +20,8 @@ def markdown(r):
             lines.append(
                 f"- {x['id']} {x['type']} · {x['base']} ({x['baselineReason']}) → {x['status']} ({x['reason']}) · exact repeat {x['repeat']}"
             )
+            if "observed" in x:
+                lines.append(f"  - Observed {x['observed']}")
             if "next" in x:
                 lines.append(
                     f"  - {x['next']} Files {', '.join(x['files']) or 'no changed file linked'}"

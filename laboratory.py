@@ -59,7 +59,7 @@ def prepare(root, case):
         )
         return git(root, "rev-parse", "HEAD").decode().strip()
 
-    base = commit(json.dumps(dict(TARGET, theme="light")))
+    base = commit(json.dumps(dict(TARGET, theme="light"), indent=2))
     data = {**TARGET, **case.get("change", {})}
     if case.get("reverse"):
         data = dict(reversed(list(data.items())))

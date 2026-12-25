@@ -8,7 +8,7 @@ const pages = [
   "Decision Trace",
   "Verification Studio",
   "Regression & Risk",
-  "Benchmark Lab",
+  "Benchmark Laboratory",
   "Evidence Pack",
 ];
 const icons = [
@@ -72,7 +72,7 @@ let roots,
   page = 0,
   busy = false;
 const title = () => (repo === "demo" ? "Orbit / settings" : repo);
-const context = () => ({ repo, hash, base, candidate, events: log });
+const context = () => ({ repo, hash, base, candidate, events: log, claims });
 const statuses = ["Verified", "Failed", "Unverified"];
 async function api(op, data = {}, download = false) {
   const res = await fetch("/api/v1/" + op, {
@@ -113,30 +113,27 @@ function reset() {
 }
 async function openRepo(key) {
   const d = await api("open", { repo: key });
-  const before = d.commits[1] || d.commits[0];
+  guided = d.guided;
+  const before = guided ? d.commits[2] : d.commits[1] || d.commits[0];
+  const selected = guided ? d.commits[1] : d.commits[0];
   const checked = await api("diff", {
     repo: key,
     hash: d.hash,
     base: before,
-    candidate: d.commits[0],
+    candidate: selected,
   });
   repo = key;
   c = d.contract;
   hash = d.hash;
   commits = d.commits;
   historyRows = d.history;
-  candidate = commits[0];
-  base = commits[1] || candidate;
-  log = [];
+  candidate = selected;
+  base = before;
+  log = d.events;
+  demoEvents = false;
+  demoInputs();
   changes = checked.changes;
   reset();
-  run = historyRows.find(
-    (r) =>
-      r.base === base &&
-      r.candidate === candidate &&
-      r.hash === hash &&
-      !r.agents.length,
-  );
 }
 async function diff() {
   changes = (await api("diff", context())).changes;
@@ -144,6 +141,9 @@ async function diff() {
 async function save(contract) {
   const res = await api("save", { contract, hash });
   c = res.contract;
+  claims = claims.filter((x) =>
+    c.requirements.some((q) => q.id === x.requirementId),
+  );
   hash = res.hash;
   reset();
   await diff();
@@ -156,6 +156,464 @@ function download(blob, name) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
+
+let guided = false,
+  claims = [],
+  lab = null,
+  graphIndex = 0,
+  claimSource = "Imported",
+  demoEvents = false;
+const count = (r, s) => r.rows.filter((x) => x.status === s).length;
+const short = (x) =>
+  '<code title="' + esc(x) + '">' + esc(x?.slice(0, 8)) + "</code>";
+const names = [
+  "Supported claim",
+  "Contradicted claim",
+  "Insufficient evidence",
+  "Stale claim",
+  "Unsupported claim format",
+];
+const auditCount = (s) =>
+  run?.rows.filter((r) => r.audit?.result === s).length || 0;
+const actions = [
+  "Keep supporting evidence",
+  "Review the failed check and revise the claim",
+  "Supply missing evidence and rerun",
+  "Request a claim for this candidate",
+  "Use Completed with a full commit hash",
+];
+const group = (...buttons) =>
+  '<div class="flex">' + buttons.join("") + "</div>";
+const requirementOptions = (i) =>
+  c.requirements
+    .map(
+      (r, n) =>
+        `<option value="${n}" ${i === n ? "selected" : ""}>${esc(r.id)} · ${esc(r.title)}</option>`,
+    )
+    .join("");
+function demoInputs() {
+  claims = [];
+  claimSource = "Imported";
+  if (!guided || !commits.slice(0, 2).includes(candidate)) return;
+  claimSource = "Synthetic fixture";
+  claims = c.requirements
+    .filter((r) => ["REQ-01", "REQ-02", "REQ-05", "REQ-04"].includes(r.id))
+    .map((r) => ({
+      requirementId: r.id,
+      claimedStatus: "Completed",
+      candidateRevision: candidate,
+      source: "agent",
+      explanation: "Fixture submission marks this requirement complete.",
+    }));
+  if (demoEvents || !log.length) {
+    demoEvents = true;
+    log = ["settings.json", "health.json"].map((file, i) => ({
+      id: "Event" + (i + 1),
+      source: "agent",
+      timestamp: "2026-01-01T10:0" + i + ":00Z",
+      action: "edit",
+      commit: candidate,
+      file,
+      requirementIds: [i ? "REQ-05" : "REQ-02"],
+      explanation: i
+        ? "Updated the health record."
+        : "Changed the theme and access settings.",
+    }));
+  }
+}
+function guidedBar() {
+  if (!guided) return "";
+  return `<div class="guide flex between"><div class="flex"><small>DEMO</small>${btn("A · Unsafe", "unsafe", candidate === commits[1] ? "chosen" : "")}${btn("B · Corrected", "corrected", candidate === commits[0] ? "chosen" : "")}</div>${btn("Review supplied claims →", "audit", "link")}</div>`;
+}
+function historyBlock() {
+  if (!historyRows.length) return "";
+  return box(
+    flex("<h2>Recent reviews</h2>", btn("Evidence pack →", "p7", "link")) +
+      historyRows
+        .slice(0, 4)
+        .map((r) =>
+          flex(
+            group(
+              short(r.candidate),
+              tag(r.gate),
+              esc(new Date(r.utc).toLocaleString()),
+            ),
+            count(r, "Verified") +
+              " / " +
+              r.rows.length +
+              " verified · " +
+              r.risks.length +
+              " violations",
+          ),
+        )
+        .join(""),
+  );
+}
+function signals() {
+  if (!run)
+    return box(
+      "<h2>Every AI Decision Must Be Accountable.</h2><p>Check supplied claims against Git evidence. Preview the rules, approve a review, then inspect the evidence behind each result.</p>",
+    );
+  const bad = run.rows.findIndex((r) => r.trend === "Regression");
+  const focus =
+    bad >= 0
+      ? bad
+      : Math.max(
+          0,
+          run.rows.findIndex((r) => r.status !== "Verified"),
+        );
+  const fail = count(run, "Failed"),
+    missing = count(run, "Unverified");
+  return `<div class="verdict ${run.gate}">${flex("<div><b>" + (run.gate === "Blocked" ? "Approval blocked" : "All required checks passed") + "</b><div>" + fail + " failed · " + missing + " unverified · " + run.risks.length + " policy violation(s)" + (run.risks.length ? " · " + run.risks[0].reason : "") + "</div></div>", group(btn("Evidence graph", "graph" + focus), btn("Claim audit · " + auditCount(names[1]) + " contradicted", "audit")))}</div>`;
+}
+function graph(i) {
+  graphIndex = i;
+  const r = run.rows[i],
+    req = c.requirements[i];
+  const node = (label, body) =>
+    `<li><small>${label}</small><div>${body}</div></li>`;
+  const control = flex(
+    "<h1>Requirement Evidence Graph</h1>",
+    btn("Back to overview", "p0"),
+  );
+  const explicit = (r.explicit || []).join(", ") || "Unavailable";
+  const content = r.checks
+    .map((x) => {
+      const a = c.checks[Number(x.id.slice(1)) - 1];
+      const linked = run.risks
+        .filter((y) => x.files?.includes(y.file))
+        .map((y) => y.reason);
+      const expected =
+        a.type === "jsonEquals"
+          ? typeof a.value === "boolean" || a.value === null
+            ? String(a.value)
+            : "approved " + typeof a.value + " value"
+          : a.type;
+      return `<ol class="flow">
+ ${node("01 · Requirement", esc(req.title) + " " + tag(req.priority || "Normal"))}
+ ${node("02 · Explicit assertion", esc(a.id + " · " + a.type) + "<p>Expected " + esc(expected) + "</p>")}
+ ${node("03 · Files & observations", "<code>" + esc(a.path || "Change set") + " " + esc(a.pointer || "") + "</code><p>Reported events " + explicit + " · Inferred by path " + (x.inferred?.join(", ") || "None") + "</p>")}
+ ${node("04 · Baseline " + base.slice(0, 8), tag(x.base) + " " + x.baselineReason)}
+ ${node("05 · Candidate " + candidate.slice(0, 8), tag(x.status) + " " + x.reason + ("observed" in x ? "<p>Observed " + esc(x.observed) + "</p>" : ""))}
+ ${node("06 · Requirement outcome", tag(r.status) + " " + (r.trend || "No transition classified") + " " + linked.join(", ") + "<p>" + esc(x.next) + "</p>")}
+ </ol>`;
+    })
+    .join("");
+  area.innerHTML =
+    control +
+    box(
+      '<label>Requirement<select id="pick">' +
+        requirementOptions(i) +
+        "</select></label>" +
+        group(
+          btn("View actions", "p3"),
+          btn("Inspect risks", "p5"),
+          btn("Claim audit", "audit"),
+        ) +
+        (content ||
+          "<p>Unverified · No mapped assertions. Add a check in Requirements.</p>"),
+    );
+  $("#pick").onchange = () => graph(+val("pick"));
+  scrollTo(0, 0);
+}
+function auditView() {
+  area.innerHTML =
+    flex("<h1>Completion Claim Audit</h1>", btn("Back to overview", "p0")) +
+    box(
+      flex(
+        "<h2>" + claims.length + " supplied · " + esc(claimSource) + "</h2>",
+        group(
+          btn("Import claims", "claims"),
+          btn("Preview verification", "preview", "primary"),
+        ),
+      ) +
+        "<p>Claims are advisory. Import an array with one claim per requirement. No intent is inferred.</p>" +
+        (run
+          ? group(...names.map((n, i) => tag(n + " · " + auditCount(n))))
+          : "<p>Awaiting independent review</p>"),
+    ) +
+    '<div class="card">' +
+    c.requirements
+      .map((q, i) => {
+        const item = claims.find((x) => x.requirementId === q.id),
+          r = run?.rows[i],
+          s = r?.audit?.result;
+        return row(
+          "<div><code>" +
+            esc(q.id) +
+            "</code> · <b>" +
+            esc(q.title) +
+            "</b><p>" +
+            (item
+              ? esc(item.source + " · " + item.claimedStatus) +
+                " " +
+                short(item.candidateRevision) +
+                " " +
+                esc(item.explanation)
+              : "No claim supplied") +
+            "</p><p>" +
+            esc(r?.checks.map((x) => x.reason).join(" · ")) +
+            " " +
+            (actions[names.indexOf(s)] || "") +
+            "</p></div>",
+          group(
+            r ? tag(r.status) : "",
+            tag(s || "Pending"),
+            r ? btn("Evidence", "graph" + i) : "",
+          ),
+        );
+      })
+      .join("") +
+    "</div>";
+  scrollTo(0, 0);
+}
+const searchBar = (placeholder) =>
+  '<input type="search" id="query" placeholder="' +
+  placeholder +
+  '" aria-label="' +
+  placeholder +
+  '">';
+function filters() {
+  if (!$("#query")) return;
+  const refresh = () => {
+    let visible = 0;
+    for (const el of document.querySelectorAll("[data-filter]")) {
+      el.hidden =
+        !el.textContent.toLowerCase().includes(val("query").toLowerCase()) ||
+        !!(
+          $("#category")?.selectedIndex && el.dataset.filter !== val("category")
+        );
+      if (!el.hidden) visible++;
+    }
+    $("#zero").hidden = !!visible;
+  };
+  $("#query").oninput = refresh;
+  if ($("#category")) $("#category").onchange = refresh;
+  refresh();
+}
+const zero = '<p id="zero" class="pad" hidden>No matching records.</p>';
+function filePanel() {
+  const kinds = {
+    A: "Added",
+    M: "Modified",
+    D: "Deleted",
+    R: "Renamed",
+    T: "Type change",
+  };
+  return (
+    '<div class="card"><div class="pad">' +
+    flex(
+      "<h2>Changes · " + changes.length + "</h2>",
+      group(
+        searchBar("Search paths"),
+        '<select aria-label="Change type" id="category">' +
+          opts(["All types", ...Object.values(kinds)]) +
+          "</select>",
+      ),
+    ) +
+    "<p>" +
+    Object.entries(kinds)
+      .map(([k, n]) => n + " " + changes.filter((m) => m.kind === k).length)
+      .join(" · ") +
+    "</p></div>" +
+    changes
+      .map((m, i) => {
+        const keys = c.checks
+          .filter((a) => m.paths.includes(a.path))
+          .map((a) => a.id);
+        const req = c.requirements
+          .filter((r) => r.checkIds.some((k) => keys.includes(k)))
+          .map((r) => r.id);
+        return `<div data-filter="${kinds[m.kind]}">${row("<div>" + tag(kinds[m.kind]) + " <code>F" + (i + 1) + " · " + esc(m.paths.join(" → ")) + "</code><p>Mapped " + esc(req.join(", ") || "None") + "</p></div>", m.risk ? tag(m.risk) : "Allowed")}</div>`;
+      })
+      .join("") +
+    zero +
+    "</div>"
+  );
+}
+function observations() {
+  return (
+    box(
+      flex(
+        "<h2>Observable events · " +
+          (demoEvents ? "Synthetic fixture" : "Imported") +
+          "</h2>",
+        group(
+          btn("Import events", "events"),
+          btn("Clear events", "forget"),
+          btn("Claim audit", "audit", "primary"),
+        ),
+      ) +
+        "<p>Advisory only. Search by ID, requirement, revision, date or action.</p>" +
+        group(
+          searchBar("Search timeline"),
+          '<select id="category" aria-label="Source">' +
+            opts(["Any source", "agent", "tool", "user"]) +
+            "</select>",
+        ),
+    ) +
+    log
+      .map((e, i) => {
+        const match = e.commit === candidate;
+        const direct = match
+          ? (e.requirementIds || []).filter((id) =>
+              c.requirements.some((r) => r.id === id),
+            )
+          : [];
+        const inferred =
+          match && e.file
+            ? c.checks.filter((a) => a.path === e.file).map((a) => a.id)
+            : [];
+        return `<div data-filter="${e.source}" class="card pad event"><code>E${i + 1} · ${esc(e.id)} · ${esc(e.timestamp)}</code><h2>${esc(e.action)} ${tag(e.source)}</h2><p>${esc([e.agent, e.model, e.effort].filter(Boolean).join(" · ") || "Unknown agent metadata")} · ${esc(e.file || "File unavailable")}</p><code>${esc(e.commit || "Revision unavailable")}</code><p>Supplied explanation · ${esc(e.explanation || "Unavailable")}</p>Reported · ${esc(direct.join(", ") || "Unavailable")} &nbsp; Inferred by file · ${esc(inferred.join(", ") || "None")}</div>`;
+      })
+      .join("") +
+    zero
+  );
+}
+function riskPanel() {
+  let list = changes
+    .map((m, i) =>
+      m.risk
+        ? [
+            "High",
+            "F" + (i + 1) + " · " + m.risk,
+            esc(m.paths.join(" → ")),
+            btn("Explorer", "p1"),
+          ]
+        : null,
+    )
+    .filter(Boolean);
+  run?.rows.forEach((r, i) => {
+    if (!r.trend && r.status === "Verified") return;
+    const repeats = r.checks
+      .filter((x) => x.repeat)
+      .map(
+        (x) =>
+          "Exact repeat " +
+          x.id +
+          " · " +
+          x.occurrences +
+          " recorded since " +
+          x.first +
+          " · latest " +
+          x.last,
+      );
+    list.push([
+      r.status === "Failed"
+        ? "High"
+        : r.status === "Unverified"
+          ? "Review"
+          : "Resolved",
+      esc(c.requirements[i].title) + " · " + (r.trend || r.status),
+      r.base +
+        " → " +
+        r.status +
+        " · " +
+        (r.checks.map((x) => x.reason).join(", ") || r.reason) +
+        " " +
+        repeats.join(" "),
+      btn("Graph", "graph" + i),
+    ]);
+  });
+  return (
+    box(
+      flex(
+        "<h2>Review findings</h2>",
+        group(
+          searchBar("Search findings"),
+          '<select aria-label="Severity" id="category">' +
+            opts(["All severities", "High", "Review", "Resolved"]) +
+            "</select>",
+        ),
+      ) +
+        "<p>High for failed checks or policy violations. Review for incomplete evidence. " +
+        (run ? "" : "Run verification to compare requirements.") +
+        "</p>",
+    ) +
+    '<div class="card">' +
+    list
+      .map(
+        ([s, t, m, b]) =>
+          '<div data-filter="' +
+          s +
+          '">' +
+          row("<div>" + tag(s) + " <b>" + t + "</b><p>" + m + "</p></div>", b) +
+          "</div>",
+      )
+      .join("") +
+    zero +
+    "</div>"
+  );
+}
+function laboratory() {
+  const pct = (v) => (v == null ? "Unavailable" : v + "%");
+  const mem = (v) => (v ? (v / 1048576).toFixed(1) + " MiB" : "Unavailable");
+  return (
+    box(
+      flex(
+        "<h2>Isolated synthetic Git suite</h2>",
+        btn("Run 48 trials", "campaign", "primary"),
+      ) +
+        "<p>Eight settings cases · three workflows · two passes in reverse order. Hand-selected rules can explain differences. The matched control may tie. No general productivity conclusion.</p>",
+    ) +
+    (!lab
+      ? box("No measured trials yet. Start a run to compare workflows.")
+      : '<div class="arms">' +
+        lab.summary
+          .map(
+            (s) =>
+              `<article class="card pad"><h2>${s.arm}</h2><strong>${pct(s.accuracy)}</strong> accuracy<progress aria-label="Accuracy" max="100" value="${s.accuracy}"></progress>${[
+                ["False approvals", pct(s.falseApproval)],
+                ["False blocks", pct(s.falseBlock)],
+                ["Precision", pct(s.precision)],
+                ["Recall", pct(s.recall)],
+                ["Median", s.medianMs + " ms"],
+                ["Peak RSS", mem(s.peakBytes)],
+                ["Disagreements", s.disagreements],
+                ["Errors", s.errors],
+              ]
+                .map(([k, v]) => flex(k, "<b>" + v + "</b>"))
+                .join("")}</article>`,
+          )
+          .join("") +
+        "</div>" +
+        box(
+          flex(
+            "<h2>" + lab.rows.length + " trials · " + esc(lab.utc) + "</h2>",
+            group(btn("JSON", "labjson"), btn("CSV", "labcsv")),
+          ) +
+            "<p>" +
+            esc(lab.limitations) +
+            " Errors count as blocks. JSON includes per-repeat and error-excluded metrics.</p>",
+        ) +
+        '<div class="card">' +
+        lab.rows
+          .map((r) =>
+            row(
+              "<div><b>" +
+                esc(r.case) +
+                "</b> · Pass " +
+                r.repeat +
+                " · " +
+                r.arm +
+                "<p>" +
+                short(r.candidate) +
+                " Expected " +
+                (r.expected ? "approval" : "block") +
+                " · " +
+                r.reason +
+                "</p></div>",
+              group(
+                r.elapsedMs + " ms",
+                tag(r.approved ? "Approved" : "Blocked"),
+              ),
+            ),
+          )
+          .join("") +
+        "</div>")
+  );
+}
+
 function table() {
   const top = flex(
     "<h2>Requirement results</h2>",
@@ -209,6 +667,7 @@ function table() {
                 "</div>",
             )
             .join("") || r.reason) +
+          btn("Evidence graph", "graph" + i) +
           "</div></details>"
         );
       })
@@ -288,28 +747,7 @@ function overview() {
     "</div>";
   return '<div class="grid">' + summary + risks + "</div>" + table();
 }
-function files() {
-  return (
-    '<div class="card"><h2 class="pad">Committed changes · ' +
-    changes.length +
-    "</h2>" +
-    changes
-      .map((x, i) =>
-        row(
-          "<span>" +
-            tag(x.kind) +
-            " <code>F" +
-            (i + 1) +
-            " · " +
-            esc(x.paths.join(" → ")) +
-            "</code></span>",
-          x.risk ? tag(x.risk) : "Allowed",
-        ),
-      )
-      .join("") +
-    "</div>"
-  );
-}
+const files = filePanel;
 function explorer() {
   return (
     box(
@@ -394,8 +832,9 @@ function edit(i) {
         '<label>Priority<select id="priority">' +
         opts(["High", "Normal", "Low"], r.priority || "Normal") +
         "</select></label>" +
+        '<h2>Assertion group</h2><div id="group"></div><details><summary class="contract">Advanced JSON</summary>' +
         text(
-          "Grouped assertions · JSON array",
+          "JSON array",
           "rules",
           JSON.stringify(
             c.checks.filter((x) => r.checkIds.includes(x.id)),
@@ -403,8 +842,26 @@ function edit(i) {
             2,
           ),
         ) +
-        '<h2>Add an assertion</h2><label>Type<select id="kind">' +
-        opts(types) +
+        '</details><h2>Add an assertion</h2><label>Type<select id="kind">' +
+        types
+          .map(
+            (t, i) =>
+              '<option value="' +
+              t +
+              '">' +
+              [
+                "Required file",
+                "Prohibited file",
+                "Required text",
+                "Prohibited text",
+                "Required configuration field",
+                "JSON field value",
+                "Protected file · unchanged",
+                "Modification scope",
+              ][i] +
+              "</option>",
+          )
+          .join("") +
         '</select></label><div id="params"></div>' +
         btn("Append to group", "append") +
         '<p>Append each check before saving. An empty group stays Unverified.</p><div class="flex">' +
@@ -413,7 +870,24 @@ function edit(i) {
         "</div>",
     );
   $("#kind").onchange = params;
+  $("#rules").onchange = () => task(showRules);
+  showRules();
+  scrollTo(0, 0);
   params();
+}
+function showRules() {
+  const list = JSON.parse(val("rules"));
+  $("#group").innerHTML =
+    list
+      .map((a, i) =>
+        row(
+          "<code>" +
+            esc([a.id, a.type, a.path, a.pointer].join(" ")) +
+            "</code>",
+          btn("Remove", "removeRule" + i),
+        ),
+      )
+      .join("") || tag("Unmapped");
 }
 function params() {
   const t = $("#kind").value;
@@ -427,48 +901,7 @@ function params() {
       : "") +
     (t.startsWith("text") ? field("Exact text", "literal") : "");
 }
-function trace() {
-  return (
-    box(
-      "<h2>Imported observations · advisory only</h2><p>Upload a JSON array. Supplied explanations are unverified. Events stay in this session.</p>" +
-        btn("Import events", "events"),
-    ) +
-    log
-      .map((e) => {
-        const links =
-          e.commit === candidate
-            ? (e.requirementIds || []).filter((k) =>
-                c.requirements.some((r) => r.id === k),
-              )
-            : [];
-        const hints = e.file
-          ? c.checks.filter((a) => a.path === e.file).map((a) => a.id)
-          : [];
-        return box(
-          "<code>" +
-            esc(e.timestamp) +
-            " · " +
-            esc(e.id) +
-            "</code><h2>" +
-            esc(e.action) +
-            "</h2><p>" +
-            esc(
-              [e.source, e.agent, e.model, e.effort, e.file]
-                .filter(Boolean)
-                .join(" · "),
-            ) +
-            "</p>" +
-            esc(e.explanation) +
-            "<p>Reported links: " +
-            esc(links.join(", ") || "Unavailable") +
-            " · Inferred by path: " +
-            esc(hints.join(", ") || "None") +
-            "</p>",
-        );
-      })
-      .join("")
-  );
-}
+const trace = observations;
 function studio() {
   return (
     box(
@@ -510,28 +943,12 @@ function studio() {
     files()
   );
 }
-function risks() {
-  return (
-    (run
-      ? box(
-          "<h2>Baseline comparison</h2>" +
-            run.rows
-              .map((r, i) =>
-                flex(
-                  esc(c.requirements[i].title),
-                  tag(r.trend || "No classification") +
-                    (r.checks.some((x) => x.repeat) ? " · Exact repeat" : ""),
-                ),
-              )
-              .join(""),
-        )
-      : "<p>No current run. File policy only.</p>") + files()
-  );
-}
+const risks = riskPanel;
 function evidence() {
   return (
     box(
-      "<h2>Completed reviews</h2><p>Most recent ten runs. Exports use aliases and omit file contents, paths and free text.</p>",
+      btn("Benchmark exports", "p6", "link") +
+        "<h2>Completed reviews</h2><p>Application evidence only. Development logs live in docs/evidence. Most recent ten runs. Exports use aliases and omit file contents, paths and free text.</p>",
     ) +
     historyRows
       .map((r, i) =>
@@ -549,7 +966,9 @@ function evidence() {
             r.candidate.slice(0, 8) +
             " · " +
             r.id +
-            "</code>",
+            '</code><details><summary class="contract">Preview sanitized report</summary><pre>' +
+            esc(JSON.stringify(r, null, 2)) +
+            "</pre></details>",
         ),
       )
       .join("")
@@ -569,7 +988,16 @@ function render(n = page) {
     base.slice(0, 8) +
     " → " +
     candidate.slice(0, 8) +
-    "</code>";
+    "</code>" +
+    (guided
+      ? tag(
+          candidate === commits[1]
+            ? "Unsafe"
+            : candidate === commits[0]
+              ? "Corrected"
+              : "Custom",
+        )
+      : "");
   area.innerHTML =
     flex(
       "<div><h1>" +
@@ -592,22 +1020,22 @@ function render(n = page) {
         : "",
     ) +
     [
-      overview,
+      () => guidedBar() + signals() + overview() + historyBlock(),
       explorer,
-      requirements,
-      trace,
-      studio,
-      risks,
       () =>
-        box(
-          "<h2>Benchmark Laboratory · pending</h2><p>Three-arm benchmarking is unavailable in this build. Demo reviews are excluded from benchmark results.</p>",
-        ),
+        requirements() +
+        (guided ? box(btn("Restore demo contract", "restore")) : ""),
+      trace,
+      () => guidedBar() + studio(),
+      risks,
+      laboratory,
       evidence,
     ][n]();
+  filters();
   if ($("#filter"))
     $("#filter").onchange = $("#search").oninput = () => {
       let shown = 0;
-      for (const el of document.querySelectorAll("details")) {
+      for (const el of document.querySelectorAll("details[data-state]")) {
         el.hidden =
           !el.textContent
             .toLowerCase()
@@ -639,10 +1067,23 @@ function upload(kind) {
     task(async () => {
       if (f.files[0].size > 1048576) throw Error("Choose JSON under 1 MiB");
       const raw = await f.files[0].text();
-      if (kind === "import") {
+      if (kind === "claims") {
+        claims = (await api("claims", { raw })).claims;
+        claimSource = "Imported";
+        reset();
+        auditView();
+      } else if (kind === "import") {
         if (confirm("Replace the current contract?")) await save(raw);
       } else {
-        log = (await api("events", { raw })).events;
+        log = (
+          await api("events", {
+            raw,
+            persist: confirm(
+              "Remember sanitized event IDs, times, links and approved labels on this device? Cancel imports for this session only.",
+            ),
+          })
+        ).events;
+        demoEvents = false;
         reset();
         render(3);
       }
@@ -652,7 +1093,80 @@ function upload(kind) {
 const val = (id) => $("#" + id).value;
 async function act(k) {
   const i = Number(k.match(/-?\d+$/)?.[0]);
+  if (k === "campaign") {
+    notice.textContent = "Running paired trials in temporary repositories…";
+    lab = await api("benchmark", { approved: true });
+    render(6);
+    return;
+  }
+  if (k === "labjson" || k === "labcsv") {
+    const csv = k === "labcsv";
+    download(
+      csv
+        ? await api("csv", { utc: lab.utc }, true)
+        : new Blob([JSON.stringify(lab, null, 2)]),
+      "benchmark." + (csv ? "csv" : "json"),
+    );
+    return;
+  }
+  if (k === "forget") {
+    if (
+      confirm(
+        "Clear this repository’s saved observations and current timeline? Frozen report metadata remains.",
+      )
+    ) {
+      await api("forget", { approved: true });
+      log = [];
+      demoEvents = false;
+      reset();
+      render(3);
+    }
+    return;
+  }
+  if (k === "restore") {
+    if (confirm("Replace this demo contract with the original checks?")) {
+      await api("restore", { approved: true });
+      await openRepo(repo);
+      render(0);
+    }
+    return;
+  }
+  if (k === "claims") {
+    upload("claims");
+    return;
+  }
+  if (k === "audit") {
+    auditView();
+    return;
+  }
+  if (k.startsWith("graph")) {
+    graph(i);
+    return;
+  }
+  if (k === "unsafe" || k === "corrected") {
+    const next = commits[k === "unsafe" ? 1 : 0];
+    const data = await api("diff", {
+      ...context(),
+      base: commits[2],
+      candidate: next,
+    });
+    candidate = next;
+    base = commits[2];
+    changes = data.changes;
+    demoInputs();
+    reset();
+    render(0);
+    return;
+  }
+  if (k.startsWith("removeRule")) {
+    const rules = JSON.parse(val("rules"));
+    rules.splice(i, 1);
+    $("#rules").value = JSON.stringify(rules, null, 2);
+    showRules();
+    return;
+  }
   if (/^p\d/.test(k)) {
+    if (i === 6) lab = (await api("lab")).last;
     render(i);
     return;
   }
@@ -663,6 +1177,7 @@ async function act(k) {
       .changes;
     base = a;
     candidate = b;
+    if (guided) demoInputs();
     reset();
     render();
   } else if (k === "preview") {
@@ -673,6 +1188,7 @@ async function act(k) {
     const approval = preview.approval;
     preview = null;
     render(4);
+    notice.textContent = "Verifying committed objects…";
     run = await api("run", { ...context(), approval, approved: true });
     historyRows = [run, ...historyRows].slice(0, 10);
     render(0);
@@ -690,6 +1206,7 @@ async function act(k) {
       null,
       2,
     );
+    showRules();
   } else if (k.startsWith("store") || k.startsWith("del")) {
     const d = structuredClone(c),
       r = d.requirements[i];
@@ -745,9 +1262,9 @@ async function act(k) {
 $("nav").innerHTML = pages
   .map(
     (s, i) =>
-      (({ 0: "Workspace", 4: "Verification", 6: "Results" })[i]
+      (({ 0: "Workspace", 4: "Verification", 6: "Insights" })[i]
         ? "<small>" +
-          { 0: "Workspace", 4: "Verification", 6: "Results" }[i] +
+          { 0: "Workspace", 4: "Verification", 6: "Insights" }[i] +
           "</small>"
         : "") +
       btn(
@@ -759,8 +1276,26 @@ $("nav").innerHTML = pages
       ),
   )
   .join("");
-$("#theme").onclick = () => document.body.classList.toggle("dark");
-$("#menu").onclick = () => document.body.classList.toggle("collapsed");
+for (const [id, cls] of [
+  ["theme", "dark"],
+  ["menu", "collapsed"],
+]) {
+  if (localStorage.getItem(cls) === "1" && (id === "theme" || innerWidth > 800))
+    document.body.classList.add(cls);
+  $("#" + id).onclick = () => {
+    const active = document.body.classList.toggle(cls);
+    if (id === "theme" || innerWidth > 800)
+      localStorage.setItem(cls, active ? "1" : "0");
+  };
+}
+document.querySelectorAll("nav button").forEach((b, i) => {
+  b.title = pages[i];
+  b.setAttribute("aria-label", pages[i]);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && innerWidth <= 800)
+    document.body.classList.remove("collapsed");
+});
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]");
   if (!b) return;
