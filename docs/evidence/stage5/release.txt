@@ -1,0 +1,10 @@
+Open http://127.0.0.1:48287
+Linux 3.12.14
+first-pass Baseline validated 16 rows
+first-pass DecisionTrace validated 16 rows
+first-pass Matched validated 16 rows
+stage4 Baseline validated 16 rows
+stage4 DecisionTrace validated 16 rows
+stage4 Matched validated 16 rows
+Blocked 4 verified, JSON matched, replay rejected
+Approved 9 verified, JSON matched, replay rejected

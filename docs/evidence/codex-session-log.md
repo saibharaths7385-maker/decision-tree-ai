@@ -60,3 +60,15 @@ First environment reading 2026-12-25 23:02:51 UTC. Started on main at 5afcb23 wi
 Validated the live app on 127.0.0.1 port 8774 in a disposable Linux profile. Temporary Playwright script exercised all eight views, graph and audit, imports with stale claims, search, status filtering, mobile menu, both themes, create/edit/delete, literal HTML rendering, error state, review downloads and lab exports. At widths 360, 768, 1024, 1366 and 1440 the Overview page did not overflow in either theme. Final browser console error list was empty. Scope excludes formal accessibility testing.
 
 [Unsafe](stage4/unsafe.json) blocked in 44.38 ms, [corrected](stage4/corrected.json) approved in 40.89 ms. See [graph](stage4/graph.png), [audit](stage4/audit.png), [lab](stage4/lab-summary.png), [first pass](stage4/first-pass/benchmark.json) and [method](../04-product/benchmark-methodology.md). The optional profiler was supplied by the host Python environment. python tools/timing.py was monitored with a 5 ms process-tree sampler. [Timing](stage4/timing.txt) includes three review times with fixture setup included only in memory. See [tests](stage4/tests.txt) and [remaining boundaries](../04-product/known-limitations.md). Next decision is approval for native Windows, security and accessibility work.
+
+## S05 · internal testing and security
+
+2026-12-25 23:33:44 UTC first workspace reading. Linux Python 3.12.14. Codex shell, Git, Python unittest, Chromium via Playwright, Waitress HTTP, SQLite and archive tools. Baseline e18922f passed 57 tests.
+
+- 0cb2f95 · contract.py, repository.py, engine.py and test_hardening.py. R01/R03/R09 and T01/T03/T09. Independent change coverage, path aliases and rename policy priority.
+- 1c738f4 · app.py, tools/check_release.py and verify.bat. R10/R17 and T10/T17 cover database links, request shape, browser headers and changed repository identity. R12/R20 and T12/T20 include archive comparisons and live approval replay.
+- Closing change includes LaunchTests, README, PLANS, these evidence logs and stage5 artifacts. python -m unittest -v passed 71 tests. python tools/check_release.py compared 96 existing rows, rates and medians without importing the evaluator. Both live JSON downloads matched the run responses and both replay attempts were rejected.
+
+Disposable Chromium profile tested all eight views, five overview widths in both themes, claim import, invalid path rejection, requirement editing and downloads. [Browser output](stage5/browser.txt), [unsafe](stage5/unsafe.json), [corrected](stage5/corrected.json), [lab regression](stage5/benchmark.json). No console errors recorded. The extra lab run was a functional regression check. No benchmark optimization or submission was performed.
+
+No Windows host available. Batch startup and native junction behavior remain unverified. No security certification. Next run verify.bat on Windows and inspect skipped tests before release.

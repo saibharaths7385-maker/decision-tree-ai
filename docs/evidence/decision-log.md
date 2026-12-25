@@ -18,3 +18,7 @@ Use launcher-approved roots and committed snapshots even when the worktree has e
 ## S04 · internal product completion
 
 Keep the same baseline and rule set across the two guided candidates. Replace the previously unmapped owner review demonstration with a testable health assertion. Distinguish supplied claims from deterministic checks. Retain approved event metadata only on opt-in. Keep file contents out of exports. Prefer a per-run evidence ZIP over exporting all history. Defer raw diffs and external result integrations. Keep first-pass measurements even when timing order changes.
+
+## S05
+
+Cross-check changed paths against both trees before allowing verification. Reject ambiguous Windows components and changed launch roots. Keep Linux validation separate from Windows execution. Retain the two archived Stage 4 campaigns and check their arithmetic independently.

@@ -2,7 +2,7 @@
 
 **Every AI Decision Must Be Accountable.**
 
-Stage 4 · Eight local views including the Requirement Evidence Graph, Completion Claim Audit and Benchmark Laboratory.
+Stage 5 · Eight local views including the Requirement Evidence Graph, Completion Claim Audit and Benchmark Laboratory.
 
 [Guided demo](docs/04-product/demo-guide.md) · [Lab methodology](docs/04-product/benchmark-methodology.md) · [Limitations](docs/04-product/known-limitations.md) · [Development evidence](docs/evidence/codex-session-log.md)
 
@@ -47,3 +47,9 @@ Participant-supplied submission goals include public Git history, AGENTS.md, a C
 ## Current design
 
 The [interactive dashboard](docs/02-design/ui-design.md) is required for release. Select a local Git revision pair, approve bounded file, text and configuration checks, inspect regressions and download sanitized JSON and Markdown. See the [architecture index](docs/02-design/architecture.md) and [test plan](docs/02-design/test-strategy.md). Stage names remain provisional.
+
+## Stage 5 verification
+
+In a Windows terminal run verify.bat from the extracted folder. It uses setup.bat if the virtual environment is missing. Elsewhere, after installing dependencies, run `python -m unittest -v` followed by `python tools/check_release.py`. The second command recalculates archived metrics, runs a temporary loopback server in an isolated profile, checks both demo gates and JSON reports, and attempts approval replay. Use --archive-only to skip live checks.
+
+[Linux validation](docs/evidence/stage5/release.txt) · [Test log](docs/evidence/stage5/tests.txt) · [Browser checks](docs/evidence/stage5/browser.txt). Windows execution and native junction testing remain pending. Use trusted local clones. Directory identity checks cannot guarantee protection against concurrent local filesystem manipulation.

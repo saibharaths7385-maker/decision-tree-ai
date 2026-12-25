@@ -1,0 +1,17 @@
+360 360
+768 768
+1024 1024
+1366 1366
+1440 1440
+360 360 dark
+768 768 dark
+1024 1024 dark
+1366 1366 dark
+1440 1440 dark
+unsafe Blocked 65.35 ['Supported claim', 'Contradicted claim', 'No claim supplied', 'Contradicted claim', 'Insufficient evidence', 'No claim supplied', 'No claim supplied', 'No claim supplied', 'No claim supplied']
+corrected Approved 36.0 ['Supported claim', 'Supported claim', 'No claim supplied', 'Supported claim', 'Supported claim', 'No claim supplied', 'No claim supplied', 'No claim supplied', 'No claim supplied']
+lab 48
+CRUD passed
+Claim import and stale classification passed
+Invalid traversal rejected Use a relative path without parent segments
+console []
