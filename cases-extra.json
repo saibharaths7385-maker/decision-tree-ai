@@ -1,0 +1,10 @@
+{
+ "Complete release": {"approve":true},
+ "Edited release notes": {"approve":true,"notes":"Ready for release v2"},
+ "Missing release notes": {"approve":false,"omitNotes":true},
+ "Wrong release marker": {"approve":false,"notes":"Draft"},
+ "Prohibited debug artifact": {"approve":false,"artifact":true},
+ "License modified": {"approve":false,"license":true},
+ "Login number instead of boolean": {"approve":false,"change":{"login":1}},
+ "Unexpected extra file": {"approve":false,"extra":true}
+}
