@@ -113,6 +113,20 @@ def create(roots, dbfile, port=8765):
             d = parse(request.get_data().decode())
             if op == "roots":
                 return dict(roots=list(roots))
+            require(
+                op
+                in (
+                    "report",
+                    "open",
+                    "save",
+                    "clear",
+                    "events",
+                    "diff",
+                    "preview",
+                    "run",
+                ),
+                "Unknown operation",
+            )
             key = d["repo"]
             require(key in roots, "Select a launcher-approved repository")
             if op == "report":
@@ -176,6 +190,11 @@ def create(roots, dbfile, port=8765):
             base, head = d["base"], d["candidate"]
             log = events(d.get("events", []))
             binding = digest([key, base, head, h, log])
+            if op == "preview":
+                require(
+                    set(d) == {"repo", "base", "candidate", "hash", "events"},
+                    "Unexpected preview fields",
+                )
             if op == "run":
                 entry = pending.pop(d["approval"], None)
                 require(
@@ -296,7 +315,9 @@ if __name__ == "__main__":
             require(not data.resolve().is_relative_to(root))
         except (ValueError, OSError):
             parser.error("Use a normal local repository outside app storage")
-        roots["local-" + digest(str(root))[:10]] = root
+        alias = "local-" + digest(str(root))[:10]
+        print("Approved repository", len(roots) + 1, alias, flush=True)
+        roots[alias] = root
     data.mkdir(parents=True, mode=0o700, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=data) as tmp:
         roots["demo"] = Path(tmp)

@@ -470,22 +470,44 @@ function trace() {
   );
 }
 function studio() {
-  return box(
-    "<h2>Review before execution</h2><p>" +
-      c.checks.length +
-      " assertions · " +
-      changes.filter((x) => x.risk).length +
-      " policy violations · " +
-      log.length +
-      " advisory events</p><code>" +
-      hash +
-      "</code><p>Read committed objects only. Approval expires in five minutes.</p>" +
-      (preview
-        ? btn("Approve & run", "run", "primary")
-        : btn("Preview verification", "preview", "primary")) +
-      "<pre>" +
-      esc(JSON.stringify(c, null, 2)) +
-      "</pre>",
+  return (
+    box(
+      "<h2>Review before execution</h2><p>" +
+        c.checks.length +
+        " assertions · " +
+        changes.filter((x) => x.risk).length +
+        " policy violations · " +
+        log.length +
+        " advisory events</p><code>" +
+        hash +
+        "</code><p>Read committed objects only. Approval expires in five minutes.</p>" +
+        (preview
+          ? btn("Approve & run", "run", "primary")
+          : btn("Preview verification", "preview", "primary")) +
+        '<details><summary class="contract">Full verification contract</summary><pre>' +
+        esc(JSON.stringify(c, null, 2)) +
+        "</pre></details>",
+    ) +
+    '<div class="card"><h2 class="pad">Planned checks</h2>' +
+    c.requirements
+      .map((r) =>
+        row(
+          "<div><b>" + esc(r.title) + "</b><p>" + esc(r.id) + "</p></div>",
+          "<code>" +
+            esc(
+              c.checks
+                .filter((a) => r.checkIds.includes(a.id))
+                .map((a) =>
+                  [a.type, a.path, a.pointer].filter(Boolean).join(" "),
+                )
+                .join(", ") || "No mapped check",
+            ) +
+            "</code>",
+        ),
+      )
+      .join("") +
+    "</div>" +
+    files()
   );
 }
 function risks() {
@@ -599,7 +621,12 @@ function render(n = page) {
   if ($("#root"))
     $("#root").onchange = () =>
       task(async () => {
-        await openRepo($("#root").value);
+        try {
+          await openRepo($("#root").value);
+        } catch (e) {
+          $("#root").value = repo;
+          throw e;
+        }
         render();
       });
   window.scrollTo(0, 0);
@@ -742,6 +769,13 @@ document.addEventListener("click", (e) => {
 });
 task(async () => {
   roots = (await api("roots")).roots;
-  await openRepo(roots[0]);
+  try {
+    await openRepo(roots[0]);
+  } catch (error) {
+    if (roots.length === 1) throw error;
+    await openRepo("demo");
+    render(1);
+    throw error;
+  }
   render();
 });

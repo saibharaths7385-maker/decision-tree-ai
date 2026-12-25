@@ -156,6 +156,13 @@ def events(rows):
     ids(rows)
     for e in rows:
         require(
+            re.fullmatch(
+                r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?Z",
+                e["timestamp"],
+            ),
+            "Use a UTC timestamp ending in Z",
+        )
+        require(
             set(e)
             <= set(
                 "id timestamp source action agent model effort file explanation requirementIds commit".split()

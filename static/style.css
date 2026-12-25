@@ -506,3 +506,10 @@ pre {
     top: 66px;
   }
 }
+summary.contract {
+  display: flex;
+  justify-content: space-between;
+}
+summary.contract:after {
+  content: "›";
+}

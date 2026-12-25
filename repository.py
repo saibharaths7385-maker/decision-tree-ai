@@ -29,6 +29,7 @@ def git(root, *args, limit=8 * MB, timeout=5):
         "core.fsmonitor=false",
         "-c",
         "core.untrackedCache=false",
+        *([] if args[0] == "init" else ["--git-dir=.git", "--work-tree=."]),
         *args,
     ]
     with subprocess.Popen(
@@ -65,8 +66,19 @@ class Repository:
             and g.resolve() == g
             and (g / "objects").resolve() == g / "objects"
             and not (g / "objects/info/alternates").exists()
-            and not (g / "commondir").exists(),
+            and not (g / "commondir").exists()
+            and not (g / "config").is_symlink()
+            and not any((g / "objects/pack").glob("*.promisor")),
             "Select a regular local Git root",
+        )
+        require(
+            b"extensions.partialclone"
+            not in git(
+                root, "config", "--local", "--no-includes", "--name-only", "--list"
+            )
+            .lower()
+            .splitlines(),
+            "Use a complete clone",
         )
         self.commits = (
             git(root, "rev-list", "--max-count=50", "HEAD").decode().splitlines()
