@@ -48,7 +48,38 @@ def safe(x):
     return x
 
 
+def local_database(data):
+    data = Path(data).absolute()
+    require(
+        not data.is_symlink() and not data.is_junction() and data.resolve() == data,
+        "Use a regular profile directory",
+    )
+    data.mkdir(parents=True, mode=0o700, exist_ok=True)
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        target = data / ("reviews.sqlite" + suffix)
+        require(
+            not target.is_symlink()
+            and not target.is_junction()
+            and (
+                not target.exists()
+                or (target.is_file() and target.stat().st_nlink == 1)
+            ),
+            "Unsafe database storage",
+        )
+    return data / "reviews.sqlite"
+
+
+def identity(root):
+    return tuple(
+        (s.st_dev, s.st_ino)
+        for p in (Path(root), Path(root) / ".git")
+        for s in [p.stat(follow_symlinks=False)]
+    )
+
+
 def create(roots, dbfile, port=8765, guided=False):
+    roots = dict(roots)
+    approved = {k: identity(v) for k, v in roots.items()}
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = MB
     token = secrets.token_urlsafe()
@@ -100,6 +131,8 @@ def create(roots, dbfile, port=8765, guided=False):
             {
                 "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'",
                 "Cache-Control": "no-store",
+                "Referrer-Policy": "no-referrer",
+                "Cross-Origin-Resource-Policy": "same-origin",
                 "X-Content-Type-Options": "nosniff",
             }
         )
@@ -115,6 +148,7 @@ def create(roots, dbfile, port=8765, guided=False):
             return {"error": "Busy. Retry shortly."}, 409
         try:
             d = parse(request.get_data().decode())
+            require(type(d) == dict, "Provide a JSON object")
             if op == "benchmark":
                 require(d.get("approved") is True, "Confirm benchmark execution")
                 result = laboratory.campaign()
@@ -162,6 +196,10 @@ def create(roots, dbfile, port=8765, guided=False):
             )
             key = d["repo"]
             require(key in roots, "Select a launcher-approved repository")
+            require(
+                identity(roots[key]) == approved[key],
+                "Repository replaced. Restart and approve the root again.",
+            )
             if op == "report":
                 row = db.execute(
                     "select report from runs where repo=? and id=?", (key, d["id"])
@@ -460,6 +498,8 @@ if __name__ == "__main__":
     parser.add_argument("folders", nargs="*")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
+    if not 1024 <= args.port <= 65535:
+        parser.error("Choose a port from 1024 to 65535")
     data = Path(os.getenv("LOCALAPPDATA", Path.home())) / ".decisiontrace"
     roots = {}
     for folder in args.folders:
@@ -471,13 +511,16 @@ if __name__ == "__main__":
         alias = "local-" + digest(str(root))[:10]
         print("Approved repository", len(roots) + 1, alias, flush=True)
         roots[alias] = root
-    data.mkdir(parents=True, mode=0o700, exist_ok=True)
+    try:
+        dbfile = local_database(data)
+    except (Invalid, OSError):
+        parser.error("Use a writable, unlinked local application data directory")
     with tempfile.TemporaryDirectory(dir=data) as tmp:
         roots["demo"] = Path(tmp)
         demo.fixture(roots["demo"], guided=True)
         print(f"Open http://127.0.0.1:{args.port}", flush=True)
         serve(
-            create(roots, data / "reviews.sqlite", args.port, guided=True),
+            create(roots, dbfile, args.port, guided=True),
             host="127.0.0.1",
             port=args.port,
             max_request_body_size=MB,
