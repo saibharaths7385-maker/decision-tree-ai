@@ -1,0 +1,399 @@
+{
+  "utc": "2026-12-25T23:45:56.383636+00:00",
+  "system": "Linux",
+  "python": "3.12.14",
+  "summary": [
+    {
+      "checks": 1,
+      "arm": "reference",
+      "medianMs": 25.289
+    },
+    {
+      "checks": 1,
+      "arm": "current",
+      "medianMs": 23.197
+    },
+    {
+      "checks": 10,
+      "arm": "reference",
+      "medianMs": 103.446
+    },
+    {
+      "checks": 10,
+      "arm": "current",
+      "medianMs": 25.044
+    },
+    {
+      "checks": 50,
+      "arm": "reference",
+      "medianMs": 402.084
+    },
+    {
+      "checks": 50,
+      "arm": "current",
+      "medianMs": 31.286
+    }
+  ],
+  "rows": [
+    {
+      "checks": 1,
+      "repeat": 1,
+      "arm": "reference",
+      "ms": 26.857,
+      "commands": 11,
+      "base": "9ccff64cfdc264746259cfee3426e17bfdb7708f",
+      "candidate": "ca5f84271e165e1730a81c8f9b7d5bdc33aa54f2",
+      "outcomes": "36842544f7f17720eec155581e4d5aea9a3a7c9e0f01e3e6ccd6762fef65baa8"
+    },
+    {
+      "checks": 1,
+      "repeat": 1,
+      "arm": "current",
+      "ms": 30.74,
+      "commands": 11,
+      "base": "9ccff64cfdc264746259cfee3426e17bfdb7708f",
+      "candidate": "ca5f84271e165e1730a81c8f9b7d5bdc33aa54f2",
+      "outcomes": "36842544f7f17720eec155581e4d5aea9a3a7c9e0f01e3e6ccd6762fef65baa8"
+    },
+    {
+      "checks": 1,
+      "repeat": 2,
+      "arm": "current",
+      "ms": 23.181,
+      "commands": 11,
+      "base": "9ccff64cfdc264746259cfee3426e17bfdb7708f",
+      "candidate": "ca5f84271e165e1730a81c8f9b7d5bdc33aa54f2",
+      "outcomes": "36842544f7f17720eec155581e4d5aea9a3a7c9e0f01e3e6ccd6762fef65baa8"
+    },
+    {
+      "checks": 1,
+      "repeat": 2,
+      "arm": "reference",
+      "ms": 24.214,
+      "commands": 11,
+      "base": "9ccff64cfdc264746259cfee3426e17bfdb7708f",
+      "candidate": "ca5f84271e165e1730a81c8f9b7d5bdc33aa54f2",
+      "outcomes": "36842544f7f17720eec155581e4d5aea9a3a7c9e0f01e3e6ccd6762fef65baa8"
+    },
+    {
+      "checks": 1,
+      "repeat": 3,
+      "arm": "reference",
+      "ms": 25.308,
+      "commands": 11,
+      "base": "9ccff64cfdc264746259cfee3426e17bfdb7708f",
+      "candidate": "ca5f84271e165e1730a81c8f9b7d5bdc33aa54f2",
+      "outcomes": "36842544f7f17720eec155581e4d5aea9a3a7c9e0f01e3e6ccd6762fef65baa8"
+    },
+    {
+      "checks": 1,
+      "repeat": 3,
+      "arm": "current",
+      "ms": 23.112,
+      "commands": 11,
+      "base": "9ccff64cfdc264746259cfee3426e17bfdb7708f",
+      "candidate": "ca5f84271e165e1730a81c8f9b7d5bdc33aa54f2",
+      "outcomes": "36842544f7f17720eec155581e4d5aea9a3a7c9e0f01e3e6ccd6762fef65baa8"
+    },
+    {
+      "checks": 1,
+      "repeat": 4,
+      "arm": "current",
+      "ms": 23.213,
+      "commands": 11,
+      "base": "9ccff64cfdc264746259cfee3426e17bfdb7708f",
+      "candidate": "ca5f84271e165e1730a81c8f9b7d5bdc33aa54f2",
+      "outcomes": "36842544f7f17720eec155581e4d5aea9a3a7c9e0f01e3e6ccd6762fef65baa8"
+    },
+    {
+      "checks": 1,
+      "repeat": 4,
+      "arm": "reference",
+      "ms": 25.27,
+      "commands": 11,
+      "base": "9ccff64cfdc264746259cfee3426e17bfdb7708f",
+      "candidate": "ca5f84271e165e1730a81c8f9b7d5bdc33aa54f2",
+      "outcomes": "36842544f7f17720eec155581e4d5aea9a3a7c9e0f01e3e6ccd6762fef65baa8"
+    },
+    {
+      "checks": 1,
+      "repeat": 5,
+      "arm": "reference",
+      "ms": 25.074,
+      "commands": 11,
+      "base": "9ccff64cfdc264746259cfee3426e17bfdb7708f",
+      "candidate": "ca5f84271e165e1730a81c8f9b7d5bdc33aa54f2",
+      "outcomes": "36842544f7f17720eec155581e4d5aea9a3a7c9e0f01e3e6ccd6762fef65baa8"
+    },
+    {
+      "checks": 1,
+      "repeat": 5,
+      "arm": "current",
+      "ms": 34.241,
+      "commands": 11,
+      "base": "9ccff64cfdc264746259cfee3426e17bfdb7708f",
+      "candidate": "ca5f84271e165e1730a81c8f9b7d5bdc33aa54f2",
+      "outcomes": "36842544f7f17720eec155581e4d5aea9a3a7c9e0f01e3e6ccd6762fef65baa8"
+    },
+    {
+      "checks": 1,
+      "repeat": 6,
+      "arm": "current",
+      "ms": 21.29,
+      "commands": 11,
+      "base": "9ccff64cfdc264746259cfee3426e17bfdb7708f",
+      "candidate": "ca5f84271e165e1730a81c8f9b7d5bdc33aa54f2",
+      "outcomes": "36842544f7f17720eec155581e4d5aea9a3a7c9e0f01e3e6ccd6762fef65baa8"
+    },
+    {
+      "checks": 1,
+      "repeat": 6,
+      "arm": "reference",
+      "ms": 25.819,
+      "commands": 11,
+      "base": "9ccff64cfdc264746259cfee3426e17bfdb7708f",
+      "candidate": "ca5f84271e165e1730a81c8f9b7d5bdc33aa54f2",
+      "outcomes": "36842544f7f17720eec155581e4d5aea9a3a7c9e0f01e3e6ccd6762fef65baa8"
+    },
+    {
+      "checks": 10,
+      "repeat": 1,
+      "arm": "reference",
+      "ms": 88.3,
+      "commands": 47,
+      "base": "7a77d8cdaa2a4cfdf0063c26631af72b44aba8a3",
+      "candidate": "ed7330f6e88322dd39aa9f68e5b9b28e51ba8427",
+      "outcomes": "7a944c7d9ec184fdefb2df75a5e5b2ab7ebfe3b46e4467fa260c2d4da10d8bd3"
+    },
+    {
+      "checks": 10,
+      "repeat": 1,
+      "arm": "current",
+      "ms": 25.126,
+      "commands": 9,
+      "base": "7a77d8cdaa2a4cfdf0063c26631af72b44aba8a3",
+      "candidate": "ed7330f6e88322dd39aa9f68e5b9b28e51ba8427",
+      "outcomes": "7a944c7d9ec184fdefb2df75a5e5b2ab7ebfe3b46e4467fa260c2d4da10d8bd3"
+    },
+    {
+      "checks": 10,
+      "repeat": 2,
+      "arm": "current",
+      "ms": 31.892,
+      "commands": 9,
+      "base": "7a77d8cdaa2a4cfdf0063c26631af72b44aba8a3",
+      "candidate": "ed7330f6e88322dd39aa9f68e5b9b28e51ba8427",
+      "outcomes": "7a944c7d9ec184fdefb2df75a5e5b2ab7ebfe3b46e4467fa260c2d4da10d8bd3"
+    },
+    {
+      "checks": 10,
+      "repeat": 2,
+      "arm": "reference",
+      "ms": 126.529,
+      "commands": 47,
+      "base": "7a77d8cdaa2a4cfdf0063c26631af72b44aba8a3",
+      "candidate": "ed7330f6e88322dd39aa9f68e5b9b28e51ba8427",
+      "outcomes": "7a944c7d9ec184fdefb2df75a5e5b2ab7ebfe3b46e4467fa260c2d4da10d8bd3"
+    },
+    {
+      "checks": 10,
+      "repeat": 3,
+      "arm": "reference",
+      "ms": 86.468,
+      "commands": 47,
+      "base": "7a77d8cdaa2a4cfdf0063c26631af72b44aba8a3",
+      "candidate": "ed7330f6e88322dd39aa9f68e5b9b28e51ba8427",
+      "outcomes": "7a944c7d9ec184fdefb2df75a5e5b2ab7ebfe3b46e4467fa260c2d4da10d8bd3"
+    },
+    {
+      "checks": 10,
+      "repeat": 3,
+      "arm": "current",
+      "ms": 27.009,
+      "commands": 9,
+      "base": "7a77d8cdaa2a4cfdf0063c26631af72b44aba8a3",
+      "candidate": "ed7330f6e88322dd39aa9f68e5b9b28e51ba8427",
+      "outcomes": "7a944c7d9ec184fdefb2df75a5e5b2ab7ebfe3b46e4467fa260c2d4da10d8bd3"
+    },
+    {
+      "checks": 10,
+      "repeat": 4,
+      "arm": "current",
+      "ms": 19.857,
+      "commands": 9,
+      "base": "7a77d8cdaa2a4cfdf0063c26631af72b44aba8a3",
+      "candidate": "ed7330f6e88322dd39aa9f68e5b9b28e51ba8427",
+      "outcomes": "7a944c7d9ec184fdefb2df75a5e5b2ab7ebfe3b46e4467fa260c2d4da10d8bd3"
+    },
+    {
+      "checks": 10,
+      "repeat": 4,
+      "arm": "reference",
+      "ms": 108.007,
+      "commands": 47,
+      "base": "7a77d8cdaa2a4cfdf0063c26631af72b44aba8a3",
+      "candidate": "ed7330f6e88322dd39aa9f68e5b9b28e51ba8427",
+      "outcomes": "7a944c7d9ec184fdefb2df75a5e5b2ab7ebfe3b46e4467fa260c2d4da10d8bd3"
+    },
+    {
+      "checks": 10,
+      "repeat": 5,
+      "arm": "reference",
+      "ms": 107.297,
+      "commands": 47,
+      "base": "7a77d8cdaa2a4cfdf0063c26631af72b44aba8a3",
+      "candidate": "ed7330f6e88322dd39aa9f68e5b9b28e51ba8427",
+      "outcomes": "7a944c7d9ec184fdefb2df75a5e5b2ab7ebfe3b46e4467fa260c2d4da10d8bd3"
+    },
+    {
+      "checks": 10,
+      "repeat": 5,
+      "arm": "current",
+      "ms": 23.188,
+      "commands": 9,
+      "base": "7a77d8cdaa2a4cfdf0063c26631af72b44aba8a3",
+      "candidate": "ed7330f6e88322dd39aa9f68e5b9b28e51ba8427",
+      "outcomes": "7a944c7d9ec184fdefb2df75a5e5b2ab7ebfe3b46e4467fa260c2d4da10d8bd3"
+    },
+    {
+      "checks": 10,
+      "repeat": 6,
+      "arm": "current",
+      "ms": 24.963,
+      "commands": 9,
+      "base": "7a77d8cdaa2a4cfdf0063c26631af72b44aba8a3",
+      "candidate": "ed7330f6e88322dd39aa9f68e5b9b28e51ba8427",
+      "outcomes": "7a944c7d9ec184fdefb2df75a5e5b2ab7ebfe3b46e4467fa260c2d4da10d8bd3"
+    },
+    {
+      "checks": 10,
+      "repeat": 6,
+      "arm": "reference",
+      "ms": 99.595,
+      "commands": 47,
+      "base": "7a77d8cdaa2a4cfdf0063c26631af72b44aba8a3",
+      "candidate": "ed7330f6e88322dd39aa9f68e5b9b28e51ba8427",
+      "outcomes": "7a944c7d9ec184fdefb2df75a5e5b2ab7ebfe3b46e4467fa260c2d4da10d8bd3"
+    },
+    {
+      "checks": 50,
+      "repeat": 1,
+      "arm": "reference",
+      "ms": 402.584,
+      "commands": 207,
+      "base": "daf532ba630b57a4c74c6721386f7cf1f5bde1e2",
+      "candidate": "89541250807506ff7860b79d25fb412b7ce2dee4",
+      "outcomes": "61c07a4c5cf5aa80b589aeee83c3410d66506ce245f68b94e460bb64f2dd8457"
+    },
+    {
+      "checks": 50,
+      "repeat": 1,
+      "arm": "current",
+      "ms": 35.596,
+      "commands": 9,
+      "base": "daf532ba630b57a4c74c6721386f7cf1f5bde1e2",
+      "candidate": "89541250807506ff7860b79d25fb412b7ce2dee4",
+      "outcomes": "61c07a4c5cf5aa80b589aeee83c3410d66506ce245f68b94e460bb64f2dd8457"
+    },
+    {
+      "checks": 50,
+      "repeat": 2,
+      "arm": "current",
+      "ms": 26.455,
+      "commands": 9,
+      "base": "daf532ba630b57a4c74c6721386f7cf1f5bde1e2",
+      "candidate": "89541250807506ff7860b79d25fb412b7ce2dee4",
+      "outcomes": "61c07a4c5cf5aa80b589aeee83c3410d66506ce245f68b94e460bb64f2dd8457"
+    },
+    {
+      "checks": 50,
+      "repeat": 2,
+      "arm": "reference",
+      "ms": 386.807,
+      "commands": 207,
+      "base": "daf532ba630b57a4c74c6721386f7cf1f5bde1e2",
+      "candidate": "89541250807506ff7860b79d25fb412b7ce2dee4",
+      "outcomes": "61c07a4c5cf5aa80b589aeee83c3410d66506ce245f68b94e460bb64f2dd8457"
+    },
+    {
+      "checks": 50,
+      "repeat": 3,
+      "arm": "reference",
+      "ms": 399.639,
+      "commands": 207,
+      "base": "daf532ba630b57a4c74c6721386f7cf1f5bde1e2",
+      "candidate": "89541250807506ff7860b79d25fb412b7ce2dee4",
+      "outcomes": "61c07a4c5cf5aa80b589aeee83c3410d66506ce245f68b94e460bb64f2dd8457"
+    },
+    {
+      "checks": 50,
+      "repeat": 3,
+      "arm": "current",
+      "ms": 30.167,
+      "commands": 9,
+      "base": "daf532ba630b57a4c74c6721386f7cf1f5bde1e2",
+      "candidate": "89541250807506ff7860b79d25fb412b7ce2dee4",
+      "outcomes": "61c07a4c5cf5aa80b589aeee83c3410d66506ce245f68b94e460bb64f2dd8457"
+    },
+    {
+      "checks": 50,
+      "repeat": 4,
+      "arm": "current",
+      "ms": 27.397,
+      "commands": 9,
+      "base": "daf532ba630b57a4c74c6721386f7cf1f5bde1e2",
+      "candidate": "89541250807506ff7860b79d25fb412b7ce2dee4",
+      "outcomes": "61c07a4c5cf5aa80b589aeee83c3410d66506ce245f68b94e460bb64f2dd8457"
+    },
+    {
+      "checks": 50,
+      "repeat": 4,
+      "arm": "reference",
+      "ms": 401.585,
+      "commands": 207,
+      "base": "daf532ba630b57a4c74c6721386f7cf1f5bde1e2",
+      "candidate": "89541250807506ff7860b79d25fb412b7ce2dee4",
+      "outcomes": "61c07a4c5cf5aa80b589aeee83c3410d66506ce245f68b94e460bb64f2dd8457"
+    },
+    {
+      "checks": 50,
+      "repeat": 5,
+      "arm": "reference",
+      "ms": 414.502,
+      "commands": 207,
+      "base": "daf532ba630b57a4c74c6721386f7cf1f5bde1e2",
+      "candidate": "89541250807506ff7860b79d25fb412b7ce2dee4",
+      "outcomes": "61c07a4c5cf5aa80b589aeee83c3410d66506ce245f68b94e460bb64f2dd8457"
+    },
+    {
+      "checks": 50,
+      "repeat": 5,
+      "arm": "current",
+      "ms": 32.601,
+      "commands": 9,
+      "base": "daf532ba630b57a4c74c6721386f7cf1f5bde1e2",
+      "candidate": "89541250807506ff7860b79d25fb412b7ce2dee4",
+      "outcomes": "61c07a4c5cf5aa80b589aeee83c3410d66506ce245f68b94e460bb64f2dd8457"
+    },
+    {
+      "checks": 50,
+      "repeat": 6,
+      "arm": "current",
+      "ms": 32.405,
+      "commands": 9,
+      "base": "daf532ba630b57a4c74c6721386f7cf1f5bde1e2",
+      "candidate": "89541250807506ff7860b79d25fb412b7ce2dee4",
+      "outcomes": "61c07a4c5cf5aa80b589aeee83c3410d66506ce245f68b94e460bb64f2dd8457"
+    },
+    {
+      "checks": 50,
+      "repeat": 6,
+      "arm": "reference",
+      "ms": 445.04,
+      "commands": 207,
+      "base": "daf532ba630b57a4c74c6721386f7cf1f5bde1e2",
+      "candidate": "89541250807506ff7860b79d25fb412b7ce2dee4",
+      "outcomes": "61c07a4c5cf5aa80b589aeee83c3410d66506ce245f68b94e460bb64f2dd8457"
+    }
+  ]
+}

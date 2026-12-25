@@ -118,6 +118,7 @@ def status(values):
 
 
 def evaluate(repo, c, issues, previous):
+    repo.prefetch(c["checks"])
     checks = {}
     for i, a in enumerate(c["checks"]):
         require(time.monotonic() < repo.deadline, "Review timed out")

@@ -1,3 +1,4 @@
+import tempfile, io
 import os, shutil, re, subprocess, threading, time
 from pathlib import Path
 from contract import require, Invalid, path
@@ -18,7 +19,7 @@ ENV.update(
 )
 
 
-def git(root, *args, limit=8 * MB, timeout=5):
+def git(root, *args, limit=8 * MB, timeout=5, input_file=None):
     require(GIT, "Install Git first")
     cmd = [
         GIT,
@@ -37,7 +38,7 @@ def git(root, *args, limit=8 * MB, timeout=5):
         cwd=root,
         env=ENV,
         shell=False,
-        stdin=subprocess.DEVNULL,
+        stdin=input_file if input_file is not None else subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
     ) as p:
@@ -189,6 +190,77 @@ class Repository:
             changes.append(dict(kind=code[0], paths=names))
         reconcile(self.trees, changes)
         return changes
+
+    def prefetch(self, checks):
+        """Use exact IDs from committed trees. Keep individual reads as fallback."""
+        oids = {}
+        for a in checks:
+            if a["type"] not in (
+                "textContains",
+                "textAbsent",
+                "jsonExists",
+                "jsonEquals",
+            ):
+                continue
+            for tree in self.trees:
+                entry = tree.get(a["path"])
+                if (
+                    entry
+                    and entry[0] in ("100644", "100755")
+                    and entry[1] not in self.cache
+                ):
+                    oids[entry[1]] = None
+        if len(oids) < 3:
+            return
+        require(
+            all(re.fullmatch("[a-f0-9]{40}(?:[a-f0-9]{24})?", x) for x in oids),
+            "Invalid object ID",
+        )
+
+        def batch(option, limit):
+            remaining = self.deadline - time.monotonic()
+            require(remaining > 0, "Review timed out")
+            with tempfile.TemporaryFile() as stream:
+                stream.write(("\n".join(oids) + "\n").encode("ascii"))
+                stream.seek(0)
+                return git(
+                    self.root,
+                    "cat-file",
+                    option,
+                    input_file=stream,
+                    limit=limit,
+                    timeout=min(5, remaining),
+                )
+
+        try:
+            headers = batch("--batch-check", 100 * len(oids)).splitlines()
+            if len(headers) != len(oids):
+                return
+            sizes = []
+            for oid, header in zip(oids, headers):
+                if not header.startswith(oid.encode() + b" blob "):
+                    return
+                size = int(header.split()[-1])
+                if not 0 <= size <= MB:
+                    return
+                sizes.append(size)
+            if sum(sizes) > self.remaining:
+                return
+            data = io.BytesIO(batch("--batch", sum(sizes) + 100 * len(oids)))
+            staged = {}
+            for oid, header, size in zip(oids, headers, sizes):
+                if data.readline() != header + b"\n":
+                    return
+                body = data.read(size)
+                if len(body) != size or data.read(1) != b"\n" or b"\0" in body:
+                    return
+                staged[oid] = body.decode()
+            if data.read(1):
+                return
+        except (ValueError, OSError):
+            return
+        self.cache.update(staged)
+        self.remaining -= sum(sizes)
 
     def read(self, entry):
         mode, oid = entry
