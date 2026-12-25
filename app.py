@@ -7,12 +7,12 @@ from waitress import serve
 from contract import require, validate, parse, events, digest, Invalid
 from repository import Repository, MB
 from engine import evaluate, policy, V
-import demo, reports, laboratory
+import demo, reports, laboratory, audit
 
 
 def migrate(db):
     require(
-        db.execute("pragma user_version").fetchone()[0] in (0, 1, 2),
+        db.execute("pragma user_version").fetchone()[0] in (0, 1, 2, 3),
         "Unsupported database",
     )
     db.executescript("""
@@ -20,7 +20,9 @@ def migrate(db):
  CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, repo TEXT, report TEXT);
  CREATE TABLE IF NOT EXISTS failures(repo TEXT, signature TEXT, PRIMARY KEY(repo,signature));
  CREATE TABLE IF NOT EXISTS lab(id INTEGER PRIMARY KEY, data TEXT);
- PRAGMA user_version=2;
+ CREATE TABLE IF NOT EXISTS observations(repo TEXT PRIMARY KEY, body TEXT);
+ CREATE TABLE IF NOT EXISTS occurrences(repo TEXT,signature TEXT,n INTEGER,first TEXT,last TEXT,PRIMARY KEY(repo,signature));
+ PRAGMA user_version=3;
  """)
 
 
@@ -45,7 +47,7 @@ def safe(x):
     return x
 
 
-def create(roots, dbfile, port=8765):
+def create(roots, dbfile, port=8765, guided=False):
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = MB
     token = secrets.token_urlsafe()
@@ -62,7 +64,7 @@ def create(roots, dbfile, port=8765):
             parse(row[0])
             if row
             else (
-                demo.contract()
+                (demo.guided_contract() if guided else demo.contract())
                 if key == "demo"
                 else dict(
                     schema=1,
@@ -136,6 +138,9 @@ def create(roots, dbfile, port=8765):
             require(
                 op
                 in (
+                    "claims",
+                    "forget",
+                    "restore",
                     "report",
                     "open",
                     "save",
@@ -165,13 +170,33 @@ def create(roots, dbfile, port=8765):
                 )
             c = current(key)
             h = digest(c)
+            if op == "claims":
+                pending.clear()
+                return dict(claims=safe(audit.validate_claims(parse(d["raw"]), c)))
+            if op == "restore":
+                require(key == "demo" and guided and d.get("approved") is True)
+                with db:
+                    db.execute("delete from contracts where repo=?", (key,))
+                pending.clear()
+                return dict(ok=True)
+            if op == "forget":
+                require(d.get("approved") is True)
+                with db:
+                    db.execute("delete from observations where repo=?", (key,))
+                pending.clear()
+                return dict(ok=True)
             if op == "open":
+                stored = db.execute(
+                    "select body from observations where repo=?", (key,)
+                ).fetchone()
                 repo = Repository(roots[key])
                 hist = db.execute(
                     "select report from runs where repo=? order by rowid desc limit 10",
                     (key,),
                 ).fetchall()
                 return dict(
+                    guided=guided and key == "demo",
+                    events=parse(stored[0]) if stored else [],
                     commits=repo.commits,
                     contract=c,
                     hash=h,
@@ -205,11 +230,53 @@ def create(roots, dbfile, port=8765):
             if op == "events":
                 log = safe(events(parse(d["raw"])))
                 pending.clear()
+                if d.get("persist") is True:
+                    # Never retain imported free text or path names in event history.
+                    retained = [
+                        {
+                            k: v
+                            for k, v in e.items()
+                            if k
+                            in (
+                                "timestamp",
+                                "source",
+                                "id",
+                                "commit",
+                                "requirementIds",
+                                "action",
+                                "effort",
+                                "model",
+                                "agent",
+                            )
+                        }
+                        for e in log
+                    ]
+                    for e in retained:
+                        if e["action"] not in ("edit", "check", "claim", "review"):
+                            e["action"] = "Withheld"
+                        for k in ("agent", "model", "effort"):
+                            if e.get(k) not in (
+                                "Codex",
+                                "GPT-5",
+                                "Claude",
+                                "Gemini",
+                                "high",
+                                "medium",
+                                "low",
+                                "xhigh",
+                            ):
+                                e.pop(k, None)
+                    with db:
+                        db.execute(
+                            "insert or replace into observations values(?,?)",
+                            (key, json.dumps(retained)),
+                        )
                 return dict(events=log)
             start = time.monotonic()
             base, head = d["base"], d["candidate"]
             log = events(d.get("events", []))
-            binding = digest([key, base, head, h, log])
+            claims = safe(audit.validate_claims(d.pop("claims", []), c))
+            binding = digest([key, base, head, h, log, claims])
             if op == "preview":
                 require(
                     set(d) == {"repo", "base", "candidate", "hash", "events"},
@@ -239,6 +306,7 @@ def create(roots, dbfile, port=8765):
             changes = repo.snapshot(base, head)
             issues = policy(changes, c, repo.trees)
             if op == "diff":
+                pending.clear()
                 return dict(changes=safe(changes))
             validate(c)
             if op == "preview":
@@ -256,6 +324,23 @@ def create(roots, dbfile, port=8765):
                 )
             }
             rows, sigs = evaluate(repo, c, issues, seen)
+            audit.annotate(rows, c, changes, log, claims, head)
+            now = datetime.now(timezone.utc).isoformat()
+            failures = iter(sigs)
+            for row in rows:
+                for x in row["checks"]:
+                    if x["status"] != "Failed":
+                        continue
+                    sig = next(failures)
+                    prior = db.execute(
+                        "select n,first,last from occurrences where repo=? and signature=?",
+                        (key, sig),
+                    ).fetchone()
+                    x.update(
+                        occurrences=prior[0] + 1 if prior else 1,
+                        first=prior[1] if prior else now,
+                        last=now,
+                    )
             agents = [
                 dict(
                     source=e["source"],
@@ -296,6 +381,10 @@ def create(roots, dbfile, port=8765):
                 db.execute(
                     "insert into runs values(?,?,?)",
                     (report["id"], key, json.dumps(report)),
+                )
+                db.executemany(
+                    "insert into occurrences values(?,?,1,?,?) on conflict(repo,signature) do update set n=n+1,last=excluded.last",
+                    [(key, s, now, now) for s in sigs],
                 )
                 db.executemany(
                     "insert or ignore into failures values(?,?)",
@@ -341,10 +430,10 @@ if __name__ == "__main__":
     data.mkdir(parents=True, mode=0o700, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=data) as tmp:
         roots["demo"] = Path(tmp)
-        demo.fixture(roots["demo"])
+        demo.fixture(roots["demo"], guided=True)
         print(f"Open http://127.0.0.1:{args.port}", flush=True)
         serve(
-            create(roots, data / "reviews.sqlite", args.port),
+            create(roots, data / "reviews.sqlite", args.port, guided=True),
             host="127.0.0.1",
             port=args.port,
             max_request_body_size=MB,

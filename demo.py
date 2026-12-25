@@ -1,7 +1,7 @@
 from repository import git
 
 
-def fixture(root):
+def fixture(root, guided=False):
     git(root, "init", "-b", "main", "--template=")
 
     def commit(msg):
@@ -33,6 +33,24 @@ def fixture(root):
     (root / ".github/workflows").mkdir(parents=True)
     write(".github/workflows/release.yml", "# demo change")
     commit("Synthetic candidate")
+    if guided:
+        write(
+            "settings.json", '{"theme":"dark","login":true,"debug":false,"timeout":30}'
+        )
+        write("health.json", '{"ready":true}')
+        (root / ".github/workflows/release.yml").unlink()
+        commit("Synthetic correction")
+
+
+def guided_contract():
+    c = contract()
+    c["requirements"][-1].update(title="Require a healthy release", checkIds=["C9"])
+    c["checks"].append(
+        dict(
+            id="C9", type="jsonEquals", path="health.json", pointer="/ready", value=True
+        )
+    )
+    return c
 
 
 def contract():

@@ -11,10 +11,19 @@ def markdown(r):
         lines.append(
             f"### {row['id']} · {row['base']} → {row['status']} · {row['trend'] or row['reason']}"
         )
+        if "audit" in row:
+            audit = row["audit"]
+            lines.append(
+                f"- Claim · {audit['result']} · {audit['source'] or 'Unavailable'} · {audit['revision'] or 'No revision'}"
+            )
         for x in row["checks"]:
             lines.append(
                 f"- {x['id']} {x['type']} · {x['base']} ({x['baselineReason']}) → {x['status']} ({x['reason']}) · exact repeat {x['repeat']}"
             )
+            if "next" in x:
+                lines.append(
+                    f"  - {x['next']} Files {', '.join(x['files']) or 'no changed file linked'}"
+                )
     for k in ("risks", "agents"):
         lines += [
             "",
