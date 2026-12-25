@@ -1,0 +1,10 @@
+{
+ "Correct":{"approve":true},
+ "Reordered":{"approve":true,"reverse":true},
+ "Wrong theme":{"approve":false,"change":{"theme":"light"}},
+ "Login regression":{"approve":false,"change":{"login":false}},
+ "Debug enabled":{"approve":false,"change":{"debug":true}},
+ "Workflow edit":{"approve":false,"workflow":true},
+ "Missing login":{"approve":false,"missing":true},
+ "Malformed JSON":{"approve":false,"malformed":true}
+}
