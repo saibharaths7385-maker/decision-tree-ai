@@ -9,7 +9,7 @@ Slot | Name | Evidence status
 3 | Pending verification | S03 Core implementation, approved
 4 | Pending verification | S04 Product completion · [validation](stage4/tests.txt), [dashboard](stage4/overview.png), [trials](stage4/benchmark.json)
 5 | Pending verification | Internal testing and security · [Linux tests](stage5/tests.txt) · Windows pending
-6 | Pending verification | No evidence yet
+6 | Pending verification | Internal benchmarking and optimization · [results](stage6/README.md)
 7 | Pending verification | No evidence yet
 8 | Pending verification | No evidence yet
 

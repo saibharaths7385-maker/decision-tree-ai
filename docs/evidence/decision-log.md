@@ -22,3 +22,7 @@ Keep the same baseline and rule set across the two guided candidates. Replace th
 ## S05
 
 Cross-check changed paths against both trees before allowing verification. Reject ambiguous Windows components and changed launch roots. Keep Linux validation separate from Windows execution. Retain the two archived Stage 4 campaigns and check their arithmetic independently.
+
+## S06
+
+Retain the original settings suite. Freeze eight additional release cases separately. Compare the old and new engine with identical Git objects and alternating order. Cache only validated complete batch responses. Use per-object fallback for oversized, unsupported or incomplete batches. Keep small inputs on the original path. Distinguish engine speed from the cost of equivalent manual checks.

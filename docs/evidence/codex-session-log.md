@@ -72,3 +72,9 @@ Validated the live app on 127.0.0.1 port 8774 in a disposable Linux profile. Tem
 Disposable Chromium profile tested all eight views, five overview widths in both themes, claim import, invalid path rejection, requirement editing and downloads. [Browser output](stage5/browser.txt), [unsafe](stage5/unsafe.json), [corrected](stage5/corrected.json), [lab regression](stage5/benchmark.json). No console errors recorded. The extra lab run was a functional regression check. No benchmark optimization or submission was performed.
 
 No Windows host available. Batch startup and native junction behavior remain unverified. No security certification. Next run verify.bat on Windows and inspect skipped tests before release.
+
+## S06 · Benchmarking and optimization
+
+2026-12-25 23:44:39 UTC initial observation. Linux with 71 baseline tests passing. Codex shell, Python, Git, SQLite, Waitress, Playwright Chromium and optional psutil. bb41cca froze cases-extra.json and tools/profile_review.py before scoring. 8453398 changed repository.py and engine.py and added batch tests. e5abfb4 updated laboratory.py, app.py, static/ui.js, tools/check_release.py, test_scale.py, CSV attributes and raw evidence. Closing changes cover README, PLANS, evidence logs and validation results.
+
+R05/R09/R11/R13 map to bounded batch and fallback tests. R18/R20 map to dashboard validation and the release suite tests. Ran python -m unittest -v, node --check static/ui.js, python tools/timing.py, paired profiling, archive validation and both suites through Chromium in an isolated profile. [Results](stage6/README.md), [tests](stage6/tests.txt), [browser](stage6/browser.txt). Unsafe blocked, corrected approved. No browser console errors. Limits include small synthetic workloads, sampled memory and no native Windows validation. Stage 7 packaging and deployment await instruction.

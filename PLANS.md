@@ -1,6 +1,6 @@
 # Five-day working plan
 
-Proposed schedule from the participant's approximate remaining time. Days are independent of official lifecycle names. Stages 1–3 approved. Stage 4 approved. Stage 5 Linux validation completed. Native Windows checks pending. The original schedule below is historical.
+Proposed schedule from the participant's approximate remaining time. Days are independent of official lifecycle names. Stages 1–3 approved. Stage 4 approved. Stage 5 Linux validation and Stage 6 local benchmarking completed. Native Windows checks pending. The original schedule below is historical.
 
 Day | Work | Exit evidence
 ---|---|---

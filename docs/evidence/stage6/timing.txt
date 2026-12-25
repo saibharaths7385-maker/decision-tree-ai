@@ -1,0 +1,2 @@
+Backend elapsed ms ['30.02', '36.24', '28.01']
+Process tree peak sampled bytes 31711232 at ~5 ms intervals, includes fixture setup, excludes browser

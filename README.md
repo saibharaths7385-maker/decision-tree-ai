@@ -2,7 +2,7 @@
 
 **Every AI Decision Must Be Accountable.**
 
-Stage 5 · Eight local views including the Requirement Evidence Graph, Completion Claim Audit and Benchmark Laboratory.
+Stage 6 · Eight local views including the Requirement Evidence Graph, Completion Claim Audit and Benchmark Laboratory.
 
 [Guided demo](docs/04-product/demo-guide.md) · [Lab methodology](docs/04-product/benchmark-methodology.md) · [Limitations](docs/04-product/known-limitations.md) · [Development evidence](docs/evidence/codex-session-log.md)
 
@@ -53,3 +53,7 @@ The [interactive dashboard](docs/02-design/ui-design.md) is required for release
 In a Windows terminal run verify.bat from the extracted folder. It uses setup.bat if the virtual environment is missing. Elsewhere, after installing dependencies, run `python -m unittest -v` followed by `python tools/check_release.py`. The second command recalculates archived metrics, runs a temporary loopback server in an isolated profile, checks both demo gates and JSON reports, and attempts approval replay. Use --archive-only to skip live checks.
 
 [Linux validation](docs/evidence/stage5/release.txt) · [Test log](docs/evidence/stage5/tests.txt) · [Browser checks](docs/evidence/stage5/browser.txt). Windows execution and native junction testing remain pending. Use trusted local clones. Directory identity checks cannot guarantee protection against concurrent local filesystem manipulation.
+
+## Stage 6 · Benchmark Laboratory
+
+Select Settings or Release. Each button starts 48 isolated trials. Download JSON and CSV before switching suites. Settings reproduces the original eight cases. Release adds text, file absence, unchanged license and modification policy checks. [Results and reproduction](docs/evidence/stage6/README.md).
