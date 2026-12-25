@@ -1,0 +1,141 @@
+import os, shutil, re, subprocess, threading, time
+from pathlib import Path
+from contract import require, Invalid, path
+
+GIT = shutil.which("git")
+MB = 1024**2
+ENV = {
+    k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "TEMP", "TMP") if k in os.environ
+}
+ENV.update(
+    GIT_CONFIG_NOSYSTEM="1",
+    GIT_CONFIG_GLOBAL=os.devnull,
+    GIT_TERMINAL_PROMPT="0",
+    GIT_NO_LAZY_FETCH="1",
+    GIT_ALLOW_PROTOCOL="",
+    GIT_OPTIONAL_LOCKS="0",
+    GIT_NO_REPLACE_OBJECTS="1",
+)
+
+
+def git(root, *args, limit=8 * MB, timeout=5):
+    require(GIT, "Install Git first")
+    cmd = [
+        GIT,
+        "--no-pager",
+        "-c",
+        "core.hooksPath=" + os.devnull,
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "core.untrackedCache=false",
+        *args,
+    ]
+    with subprocess.Popen(
+        cmd,
+        cwd=root,
+        env=ENV,
+        shell=False,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+    ) as p:
+        timer = threading.Timer(timeout, p.kill)
+        timer.start()
+        try:
+            data = p.stdout.read(limit + 1)
+            if len(data) > limit:
+                p.kill()
+                raise Invalid("Git output limit exceeded")
+            require(
+                p.wait() == 0, "Git read failed. Check repository, revision and timeout"
+            )
+            return data
+        finally:
+            timer.cancel()
+
+
+class Repository:
+    def __init__(self, root):
+        self.root = Path(root).absolute()
+        g = self.root / ".git"
+        require(
+            not str(self.root).startswith(("//", "\\\\"))
+            and g.is_dir()
+            and g.resolve() == g
+            and (g / "objects").resolve() == g / "objects"
+            and not (g / "objects/info/alternates").exists()
+            and not (g / "commondir").exists(),
+            "Select a regular local Git root",
+        )
+        self.commits = (
+            git(root, "rev-list", "--max-count=50", "HEAD").decode().splitlines()
+        )
+        require(self.commits, "Commit a revision first")
+        self.cache = {}
+        self.remaining = 16 * MB
+        self.deadline = time.monotonic() + 30
+
+    def tree(self, rev):
+        require(
+            re.fullmatch("[0-9a-f]{%d}" % len(self.commits[0]), rev)
+            and git(self.root, "cat-file", "-t", rev) == b"commit\n",
+            "Use a full commit hash",
+        )
+        tree = {}
+        seen = set()
+        for line in git(self.root, "ls-tree", "-rz", rev).split(b"\0")[:-1]:
+            meta, name = line.split(b"\t", 1)
+            mode, kind, oid = meta.decode().split()
+            name = path(name.decode())
+            require(
+                name.casefold() not in seen and len(tree) < 10000,
+                "Ambiguous or oversized tree",
+            )
+            seen.add(name.casefold())
+            tree[name] = (mode, oid)
+        return tree
+
+    def snapshot(self, base, candidate):
+        self.trees = [self.tree(x) for x in [base, candidate]]
+        parts = iter(
+            git(
+                self.root,
+                "diff-tree",
+                "--no-commit-id",
+                "-r",
+                "-z",
+                "--name-status",
+                "--no-ext-diff",
+                "--no-textconv",
+                "-M",
+                "-l200",
+                base,
+                candidate,
+                "--",
+            )
+            .decode()
+            .split("\0")[:-1]
+        )
+        changes = []
+        for code in parts:
+            names = [path(next(parts))]
+            if code.startswith("R"):
+                names.append(path(next(parts)))
+            changes.append(dict(kind=code[0], paths=names))
+        return changes
+
+    def read(self, entry):
+        mode, oid = entry
+        require(mode in ("100644", "100755"), "Unsupported file type")
+        if oid not in self.cache:
+            require(time.monotonic() < self.deadline, "Review timed out")
+            size = int(git(self.root, "cat-file", "-s", oid))
+            require(size <= min(MB, self.remaining), "File exceeds evidence budget")
+            self.remaining -= size
+            data = git(self.root, "cat-file", "blob", oid, limit=size)
+            require(
+                len(data) == size and b"\0" not in data, "Binary or incomplete file"
+            )
+            self.cache[oid] = data.decode()
+        return self.cache[oid]
