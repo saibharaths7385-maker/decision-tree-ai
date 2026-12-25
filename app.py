@@ -143,6 +143,19 @@ def create(roots, dbfile, port=8765):
                     hash=h,
                     history=[parse(row[0]) for row in hist],
                 )
+            if op == "clear":
+                require(
+                    d["hash"] == h and len(c["requirements"]) == 1,
+                    "Refresh contract before deleting",
+                )
+                c.update(requirements=[], checks=[], revision=c["revision"] + 1)
+                pending.clear()
+                with db:
+                    db.execute(
+                        "insert or replace into contracts values(?,?)",
+                        (key, json.dumps(c)),
+                    )
+                return dict(cleared=True)
             if op == "save":
                 require(d["hash"] == h, "Contract changed. Reload before saving.")
                 raw = d["contract"]
@@ -284,7 +297,7 @@ if __name__ == "__main__":
         except (ValueError, OSError):
             parser.error("Use a normal local repository outside app storage")
         roots["local-" + digest(str(root))[:10]] = root
-    data.mkdir(mode=0o700, exist_ok=True)
+    data.mkdir(parents=True, mode=0o700, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=data) as tmp:
         roots["demo"] = Path(tmp)
         demo.fixture(roots["demo"])
