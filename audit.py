@@ -53,6 +53,13 @@ def classification(claim, head, status):
 
 
 def annotate(rows, c, changes, events, claims, head):
+    require(
+        len(c["requirements"]) * len(events) <= 50000
+        and sum(len(r["checkIds"]) for r in c["requirements"])
+        * (len(events) + len(changes))
+        <= 1000000,
+        "Too many evidence links. Reduce scope.",
+    )
     by_id = {a["requirementId"]: a for a in claims}
     for r, req in zip(rows, c["requirements"]):
         claim = by_id.get(req["id"])

@@ -1,3 +1,4 @@
+import zipfile, io
 import argparse, json, secrets, time, sqlite3, tempfile, os, re
 from pathlib import Path
 from threading import Lock
@@ -133,6 +134,13 @@ def create(roots, dbfile, port=8765, guided=False):
                 return Response(
                     laboratory.csv_text(result["rows"]), mimetype="text/csv"
                 )
+            if op == "rules":
+                items = parse(d["raw"])
+                require(
+                    type(items) == list and len(items) <= 500,
+                    "Provide an assertion array",
+                )
+                return dict(items=safe(items))
             if op == "roots":
                 return dict(roots=list(roots))
             require(
@@ -159,6 +167,19 @@ def create(roots, dbfile, port=8765, guided=False):
                     "select report from runs where repo=? and id=?", (key, d["id"])
                 ).fetchone()
                 require(row, "No completed run")
+                if d["format"] == "zip":
+                    buf = io.BytesIO()
+                    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+                        z.writestr("review.json", row[0])
+                        z.writestr("review.md", reports.markdown(parse(row[0])))
+                    return Response(
+                        buf.getvalue(),
+                        mimetype="application/zip",
+                        headers={
+                            "Content-Disposition": "attachment; filename=review.zip"
+                        },
+                    )
+                require(d["format"] in ("md", "json"), "Unsupported report format")
                 md = d["format"] == "md"
                 return Response(
                     reports.markdown(parse(row[0])) if md else row[0],
@@ -186,6 +207,7 @@ def create(roots, dbfile, port=8765, guided=False):
                 pending.clear()
                 return dict(ok=True)
             if op == "open":
+                pending.clear()
                 stored = db.execute(
                     "select body from observations where repo=?", (key,)
                 ).fetchone()
@@ -393,6 +415,10 @@ def create(roots, dbfile, port=8765, guided=False):
                 utc=datetime.now(timezone.utc).isoformat(),
                 elapsedMs=round((time.monotonic() - start) * 1000, 2),
                 limitations="Committed objects only. Imported claims are advisory. Unknown or withheld metadata is null. IDs are aliases in contract order.",
+            )
+            require(
+                len(json.dumps(report)) <= 4 * MB,
+                "Too many links. Reduce checks or observations.",
             )
             require(time.monotonic() - start < 30, "Review exceeded 30 seconds")
             with db:

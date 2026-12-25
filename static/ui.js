@@ -897,9 +897,15 @@ function params() {
       ? field("JSON pointer, e.g. /app/theme", "pointer")
       : "") +
     (t === "jsonEquals"
-      ? field('JSON scalar, e.g. "dark", false, 0 or null', "value")
+      ? '<label>Value type<select id="scalar">' +
+        opts(["Text", "Number", "True", "False", "Null"]) +
+        "</select></label>" +
+        field("Expected value", "value")
       : "") +
     (t.startsWith("text") ? field("Exact text", "literal") : "");
+  if ($("#scalar"))
+    $("#scalar").onchange = () =>
+      ($("#value").parentElement.hidden = $("#scalar").selectedIndex > 1);
 }
 const trace = observations;
 function studio() {
@@ -958,6 +964,7 @@ function evidence() {
             '<div class="flex">' +
               btn("JSON", "json" + i) +
               btn("Markdown", "md" + i) +
+              btn("ZIP", "zip" + i) +
               "</div>",
           ) +
             "<code>" +
@@ -1159,7 +1166,7 @@ async function act(k) {
     return;
   }
   if (k.startsWith("removeRule")) {
-    const rules = JSON.parse(val("rules"));
+    const rules = (await api("rules", { raw: val("rules") })).items;
     rules.splice(i, 1);
     $("#rules").value = JSON.stringify(rules, null, 2);
     showRules();
@@ -1199,10 +1206,19 @@ async function act(k) {
   else if (k === "append") {
     const a = { id: "C" + Date.now(), type: val("kind") };
     for (const key of ["path", "pointer", "literal", "value"])
-      if ($("#" + key))
-        a[key] = key === "value" ? JSON.parse(val(key)) : val(key);
+      if ($("#" + key)) a[key] = val(key);
+    if (a.type === "jsonEquals") {
+      const kind = val("scalar");
+      if (kind === "Number") {
+        if (!val("value").trim() || !Number.isFinite(Number(val("value"))))
+          throw Error("Enter a finite number");
+        a.value = Number(val("value"));
+      } else if (kind !== "Text")
+        a.value = kind === "Null" ? null : kind === "True";
+    }
+
     $("#rules").value = JSON.stringify(
-      [...JSON.parse(val("rules")), a],
+      [...(await api("rules", { raw: val("rules") })).items, a],
       null,
       2,
     );
@@ -1226,7 +1242,7 @@ async function act(k) {
         return;
       }
     } else {
-      const checks = JSON.parse(val("rules"));
+      const checks = (await api("rules", { raw: val("rules") })).items;
       d.requirements[i < 0 ? d.requirements.length : i] = {
         id: val("rid"),
         title: val("name"),
@@ -1243,6 +1259,12 @@ async function act(k) {
         if (!shared) d.checks.push(a);
       }
     }
+    if (
+      d.checks.some((x) =>
+        x.path?.split("/").some((p) => ["..", ".", ""].includes(p)),
+      )
+    )
+      throw Error("Use a relative path without parent segments");
     await save(d);
   } else if (k === "policy") {
     const paths = (id) =>
@@ -1252,7 +1274,11 @@ async function act(k) {
         .filter(Boolean);
     await save({ ...c, allow: paths("allow"), deny: paths("deny") });
   } else {
-    const format = k.startsWith("md") ? "md" : "json";
+    const format = k.startsWith("md")
+      ? "md"
+      : k.startsWith("zip")
+        ? "zip"
+        : "json";
     download(
       await api("report", { id: historyRows[i].id, format }, true),
       "decisiontrace." + format,
