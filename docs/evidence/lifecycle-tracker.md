@@ -6,7 +6,7 @@ Slot | Name | Evidence status
 ---|---|---
 1 | Understand | [S01](codex-session-log.md) prepared for review
 2 | Pending verification | S02 internal Architecture and Technical Design, pending review
-3 | Pending verification | No evidence yet
+3 | Pending verification | S03 Core implementation, internal review pending
 4 | Pending verification | No evidence yet
 5 | Pending verification | No evidence yet
 6 | Pending verification | No evidence yet
@@ -18,3 +18,5 @@ For every slot retain the official reference when available, UTC timestamp, prom
 Participant rubric weights are lifecycle 30, capability fit 25, model discipline 20, engineering 15 and originality 10. Use session records, model choices, release checks and comparative evidence respectively. These are weights, not awarded scores.
 
 S01 conditionally approved by participant. S02 is an internal slot only. Public search did not confirm the workshop sequence. Official verification remains 0/8.
+
+S02 approved by participant. S03 [implementation evidence](codex-session-log.md) ready for review. Official workshop alignment still pending.

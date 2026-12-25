@@ -23,3 +23,24 @@ Created ten documents listed in the [design index](../02-design/architecture.md)
 Public queries for GeeksforGeeks Codex workshop stages and the one-month challenge found no authoritative sequence. No workshop material supplied. GitHub lookup could not resolve the target and createRepository was denied again. No remote publication. No application tests, benchmark, installation or Windows trial. Next after design approval is the first browser review through both exports.
 
 Validation passed using git diff --cached --check and Python assertions for 26 Markdown files, ten design documents, relative links, 20 ordered requirement/criterion/test mappings, eight view rows, eight tracker slots and example contract JSON with matching check ID. These checks cover documentation structure only.
+
+## S03 · Core implementation · provisional
+
+2026-12-25 UTC, initial environment reading 22:44:07. Stage 2 approved. Reviewed prior design, requirements and repository instructions. Goal was a working Git-to-evidence review. Used shell, Python 3.12.14, Git 2.56.1, Flask, Waitress, SQLite, unittest, Chromium via Playwright, browser sign-in check and Git commits. No verified reasoning effort control. GitHub creation stopped at sign-in. No credentials provided.
+
+Changes by commit
+
+- a352074 — repository.py, contract.py, requirements.txt and ignore rules
+- 2059cb9 — engine.py, demo.py and reports.py
+- 55e3010 — app.py loopback API and SQLite initialization
+- 8f45559 — templates, static assets, startup scripts and draft clearing
+- fb89236 — test_core.py, tools/timing.py, validation hardening, dashboard fixes and [real demo capture](stage3/overview.png), [check details](stage3/checks.png), [mobile](stage3/mobile.png), [studio](stage3/studio.png), [explorer](stage3/explorer.png), [risk view](stage3/risks.png), [JSON](stage3/review.json) and [Markdown](stage3/review.md)
+- Closing evidence update — README, four evidence logs and unittest transcript.
+
+Commands included python -m venv .venv, python -m pip install -r requirements.txt, python app.py ., node --check static/ui.js, python -m pip check, python -m unittest -v and Git whitespace checks. [28 tests passed](stage3/tests.txt). A temporary Playwright driver selected a real local root, created, edited and deleted a requirement, rendered an HTML-like title literally, imported a synthetic advisory event and checked README.md. It exercised the demo comparison, approved checks, searched results, opened risks, downloaded both reports and checked mobile width. The benchmark view displays pending. Captured demo e0c4538d produced 4 Verified, 3 Failed, 2 Unverified, 3 regressions and one policy block in 51.03 ms. Runtime excludes preview and persistence.
+
+Linux timing probe on a disposable 100-file Git fixture, 10 changed JSON files and 10 assertions, three approved runs measured 108.20, 100.51 and 109.93 ms. See tools/timing.py. This is not the planned three-arm benchmark.
+
+Corrections included creating missing storage parents, supporting deletion of the last requirement as a draft, rejecting unknown preview fields and preserving selected context on failed comparisons. Browser scripts initially selected duplicate buttons and expected exact text in a composite row. Fixed selectors and reran. Sandbox socket restrictions required authorized server and headless browser execution.
+
+Coverage by implementation scope, not formal acceptance certification. R01 committed snapshots only, R02–R08 core workflow, R09–R10 partial hardening, R11–R12 pending platform and release trials, R13 implemented, R14 advisory metadata subset, R15 exact repeats only, R16 implemented, R17 partial security testing, R18 seven working views, R19 working review flow, R20 pending. Next verify Windows, finish benchmarks and harden trust boundaries.

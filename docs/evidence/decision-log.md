@@ -10,3 +10,7 @@
 ## S02 · 2026-12-25 UTC
 
 Participant conditionally accepted S01 and rejected CLI-only delivery. [ADR01–ADR05](../02-design/architecture-decisions.md) record dashboard, broader assertions, dependency and persistence changes. S01 decisions remain historical. External test imports deferred. Windows feasibility still requires measurement.
+
+## S03 · Core implementation
+
+Use launcher-approved roots and committed snapshots even when the worktree has edits. Keep latest contracts and frozen safe result records locally. A single synchronous lock and short-lived approvals simplify the first build. The API uses POST actions under /api/v1 instead of the proposed job queue. Groups are multiple checks linked to one requirement. Reject empty imported contracts but permit empty local drafts. Defer three-arm benchmarks, semantic similarity, event history and external test imports.

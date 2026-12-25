@@ -2,7 +2,39 @@
 
 **Every AI Decision Must Be Accountable.**
 
-Internal Stage 2 · Architecture and Technical Design · documentation only. No runnable application or benchmark results yet.
+Stage 3 · Working local review application. Seven functional views and a clearly marked pending Benchmark Lab.
+
+![Synthetic review run](docs/evidence/stage3/overview.png)
+
+## Quick start
+
+Install Python 3.12 and a current patched Git on PATH. Extract the ZIP first. On Windows run setup.bat once, then start.bat. To include a trusted local clone run `start.bat "C:\projects\my repo"` from a terminal. The script uses the Python launcher. If py is unavailable use the following commands in an activated virtual environment.
+
+```sh
+python -m pip install -r requirements.txt
+python app.py
+```
+
+Open http://127.0.0.1:8765 and choose **Preview verification → Approve & run**. Open a result for details. Download the run under Evidence Pack. Press Ctrl+C to stop. No credentials needed. Dependencies must be installed before going offline.
+
+For your own data run `python app.py "/path/to/repo"`. Additional positional paths enable more repositories. Only launch-approved roots are selectable in Repository Explorer. The terminal maps input order to opaque aliases. Compare two of the 50 most recent HEAD revisions. Uncommitted changes are ignored. Create a requirement, select an assertion, append it, then save. Set allowed paths before sign-off. Empty allow blocks all changed paths. A requirement without checks stays Unverified. Deleting the last requirement leaves an empty draft that cannot run.
+
+Use the demo contract export as an import template. For Decision Trace, supply a JSON array such as
+
+```json
+[{"id":"E1","source":"agent","timestamp":"2026-01-01T00:00:00Z","action":"Reviewed configuration","file":"settings.json","requirementIds":["REQ-01"]}]
+```
+
+This is an example only. Add a matching full candidate hash in commit for reported requirement links. Optional model, agent, effort and explanation are supplied by the importer. Unavailable metadata stays unknown. Reports only retain allowlisted metadata and aliases. Contract exports are private configuration, separate from sanitized evidence. Never import credentials. Pattern filtering cannot recognize arbitrary secrets.
+
+## Limits and troubleshooting
+
+- Use developer-owned regular clones with trusted Git configuration. No arbitrary shell execution or checkout. This is not a sandbox for hostile Git metadata. Linked worktrees, alternate object stores and ambiguous Windows paths are unsupported.
+- On port conflicts use `python app.py --port 8770` and the matching numeric loopback URL. Reload after restarts or stale approvals. One synchronous review runs at a time. If a check exceeds its budget, reduce input size. Text must be UTF-8 without NUL bytes.
+- Latest contract and review history persist unencrypted in .decisiontrace/reviews.sqlite under LOCALAPPDATA or the home directory. Demo commits are recreated at startup. History shows the latest ten runs. Event bodies are session-only. Exact repeats compare assertion definitions and reason codes within a repository. Historical runs never prove new revisions.
+- Run `python -m unittest -v` and `python tools/timing.py` for tests and an isolated 100-file timing probe. Windows execution, full benchmarking, process-tree memory and cross-platform release qualification are pending.
+
+## Design history
 
 The proposed offline tool compares a Git change with reviewer-defined requirements. A report separates observed changes, supplied claims and independently checked outcomes. For example, a correct theme update can still be blocked by an unrelated workflow edit.
 
