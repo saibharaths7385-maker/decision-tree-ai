@@ -10,6 +10,8 @@ def policy(changes, c, trees):
             p == rule or (rule.endswith("/") and p.startswith(rule)) for rule in rules
         )
 
+    denied = [s.casefold() for s in c["deny"]]
+
     def reason(p):
         if any(
             x.startswith(".env")
@@ -20,13 +22,20 @@ def policy(changes, c, trees):
             return "Protected file"
         if any(p in t and t[p][0] not in ("100644", "100755") for t in trees):
             return "Unsupported file type"
-        if match(p.casefold(), [s.casefold() for s in c["deny"]]):
+        if match(p.casefold(), denied):
             return "Prohibited path"
         if not match(p, c["allow"]):
             return "Outside allowed scope"
 
+    priority = [
+        "Protected file",
+        "Unsupported file type",
+        "Prohibited path",
+        "Outside allowed scope",
+    ]
     for change in changes:
-        change["risk"] = next((r for p in change["paths"] if (r := reason(p))), None)
+        reasons = {reason(p) for p in change["paths"]}
+        change["risk"] = next((r for r in priority if r in reasons), None)
     return [
         dict(file=f"F{i+1}", reason=x["risk"], kind=x["kind"])
         for i, x in enumerate(changes)

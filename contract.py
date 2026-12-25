@@ -45,7 +45,9 @@ def path(p):
     require(
         isinstance(p, str)
         and 0 < len(p) <= 400
-        and not re.search(r'[\\:*?"<>|\x00-\x1f]', p),
+        and not re.search(
+            r'[\\:*?"<>|\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]', p
+        ),
         "Use a relative Git path with forward slashes",
     )
     for part in p.split("/"):
@@ -53,7 +55,8 @@ def path(p):
             part
             and not part.endswith((" ", "."))
             and not re.fullmatch(
-                r"(?i)(\.git|con|prn|aux|nul|com\d|lpt\d)(\..*)?", part
+                r"(?i)(\.git|git~1|con|conin\$|conout\$|prn|aux|nul|(?:com|lpt)[0-9¹²³]) *(\..*)?",
+                part,
             ),
             "Unsafe path",
         )

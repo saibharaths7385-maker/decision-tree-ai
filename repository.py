@@ -63,6 +63,33 @@ def git(root, *args, limit=8 * MB, timeout=5):
             timer.cancel()
 
 
+def check_names(tree):
+    # Check every component, including directory aliases and file/folder conflicts.
+    seen = {}
+    for name in tree:
+        prefix = ""
+        for part in name.split("/"):
+            prefix = prefix + "/" + part if prefix else part
+            key = prefix.casefold()
+            entry = (prefix, prefix == name)
+            require(
+                seen.setdefault(key, entry) == entry, "Ambiguous Windows tree paths"
+            )
+
+
+def reconcile(trees, changes):
+    before, after = trees
+    expected = {
+        p for p in before.keys() | after.keys() if before.get(p) != after.get(p)
+    }
+    reported = set()
+    for change in changes:
+        for p in change["paths"]:
+            require(p not in reported, "Duplicate change entry")
+            reported.add(p)
+    require(reported == expected, "Incomplete Git change list. Review blocked.")
+
+
 class Repository:
     def __init__(self, root):
         self.root = Path(root).absolute()
@@ -70,11 +97,16 @@ class Repository:
         require(
             not str(self.root).startswith(("//", "\\\\"))
             and g.is_dir()
+            and (g / "HEAD").is_file()
+            and (g / "objects").is_dir()
+            and (g / "refs").is_dir()
             and not any(
                 part.is_symlink() or part.is_junction()
                 for part in (
                     self.root,
                     g,
+                    g / "HEAD",
+                    g / "refs",
                     g / "objects",
                     g / "objects/info",
                     g / "objects/pack",
@@ -124,6 +156,7 @@ class Repository:
             )
             seen.add(name.casefold())
             tree[name] = (mode, oid)
+        check_names(tree)
         return tree
 
     def snapshot(self, base, candidate):
@@ -149,10 +182,12 @@ class Repository:
         )
         changes = []
         for code in parts:
-            names = [path(next(parts))]
+            require(re.fullmatch(r"[AMDT]|R[0-9]{1,3}", code), "Unsupported Git change")
+            names = [path(next(parts, ""))]
             if code.startswith("R"):
-                names.append(path(next(parts)))
+                names.append(path(next(parts, "")))
             changes.append(dict(kind=code[0], paths=names))
+        reconcile(self.trees, changes)
         return changes
 
     def read(self, entry):
