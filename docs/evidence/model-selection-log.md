@@ -1,0 +1,7 @@
+# Model and effort
+
+S01 · 2026-12-25 UTC · Understand
+
+Platform observed: Codex. Exact runtime model and reasoning effort require manual confirmation. High requested. No session effort selector or verified runtime setting available here. High would suit reconciling security boundaries, scope and evaluation design. Deterministic ID checks need only a script. No token or billing measurements available.
+
+For each future task capture the visible selection before starting, explain fit, record changes and compare observed outcomes. Keep requested and confirmed settings separate.

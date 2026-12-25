@@ -1,0 +1,8 @@
+# Decisions · S01 · 2026-12-25 UTC
+
+- D01 — Prefer two commits to working tree snapshots for replayability. Uncommitted work requires a later review.
+- D02 — Use reviewer-defined JSON assertions and path policy to fit a solo five-day build. This sacrifices behavioral test coverage and broad language support.
+- D03 — Keep imported claims advisory. Manual input costs time but needs no privileged agent integration.
+- D04 — Use a runnable local release to avoid hosting private data. Windows compatibility remains unmeasured.
+- D05 — Compare matched checks alongside baseline to disclose coverage bias. Do not claim productivity gains.
+- D06 — Preserve history locally with a GitHub noreply address because public creation was denied and the configured email is personal.
