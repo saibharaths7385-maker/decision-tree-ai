@@ -1,0 +1,15 @@
+# Boundaries and abuse cases
+
+Support trusted local Git installations and developer-owned clones. Treat tracked bytes, names, contract uploads and logs as hostile. Git reads local repository configuration, so a maliciously configured clone or compromised host is outside the supported trust boundary. Require explicit repository selection at launch. Never accept a browser-supplied root or URL.
+
+Threat | Required control | Failure behavior
+---|---|---
+Path escape | Resolve approved local root, reject UNC, device paths, reparse points, linked worktrees and external object stores. Reject absolute, drive, backslash, colon, empty, dot, parent, control, reserved device and trailing dot/space segments. Reject Windows case collisions | Reject ambiguous trees and imports
+Git side effects | Trusted absolute executable, shell disabled, fixed argv and cwd, minimal environment, no inherited Git overrides. Disable system/global config, hooks, fsmonitor, replacement refs, pager, external diff, textconv, prompts, protocols and lazy fetch. Reject partial clones and alternates | Abort on unsupported protections
+Revision injection | Accept full 40/64 lowercase hex by repository format. Validate commit type with cat-file. Use ls-tree -rz and diff-tree -r -z --no-ext-diff --no-textconv -M with pinned IDs and trailing path separator. Read blobs by validated object ID via cat-file | Reject invalid hashes, never interpolate pathspecs
+Resource exhaustion | Stream output with 8 MiB cap, 10,000 tree entries, 1 MiB per blob, 16 MiB total checked content, 5 s per Git process and 30 s per review. Preflight sizes. Terminate timed-out children | Block incomplete review and expose reason
+Policy bypass | Exact file or slash-terminated directory prefix, normalized case-aware comparison on Windows with conservative deny. Empty allow permits no changes. Check both rename endpoints, deletion/addition fallback and mode changes. Deny overrides allow. Block .env variants, private keys and workflow edits by default | Explain rule and affected local file ID
+Browser abuse | Bind 127.0.0.1 only. Exact Host and Origin, random startup token injected into local page, no CORS, JSON only, restrictive self-only CSP with framing disabled, textContent and no remote assets | Reject cross-site requests before work
+Disclosure | Export allowlisted generated aliases, statuses, counts, reason codes and digests. Remap even user-defined IDs consistently. Omit paths, titles, literals, logs, raw metadata and error text. Keep model/effort locally with source or null | Reject export if projection fails
+
+No checkout, symlink following, submodule traversal, shell commands from user input or repository execution. Unsupported links or gitlinks block affected checks and review. Inspect clean status without optional locks. Resolve dirty state by asking the developer to prepare a clean clone. Never auto-clean. Loopback token protects requests without account login. Local history relies on OS profile access and is not encrypted by the application.

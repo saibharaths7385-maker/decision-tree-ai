@@ -6,3 +6,7 @@
 - D04 — Use a runnable local release to avoid hosting private data. Windows compatibility remains unmeasured.
 - D05 — Compare matched checks alongside baseline to disclose coverage bias. Do not claim productivity gains.
 - D06 — Preserve history locally with a GitHub noreply address because public creation was denied and the configured email is personal.
+
+## S02 · 2026-12-25 UTC
+
+Participant conditionally accepted S01 and rejected CLI-only delivery. [ADR01–ADR05](../02-design/architecture-decisions.md) record dashboard, broader assertions, dependency and persistence changes. S01 decisions remain historical. External test imports deferred. Windows feasibility still requires measurement.
