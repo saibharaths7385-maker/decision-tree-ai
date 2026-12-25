@@ -7,19 +7,20 @@ from waitress import serve
 from contract import require, validate, parse, events, digest, Invalid
 from repository import Repository, MB
 from engine import evaluate, policy, V
-import demo, reports
+import demo, reports, laboratory
 
 
 def migrate(db):
     require(
-        db.execute("pragma user_version").fetchone()[0] in (0, 1),
+        db.execute("pragma user_version").fetchone()[0] in (0, 1, 2),
         "Unsupported database",
     )
     db.executescript("""
  CREATE TABLE IF NOT EXISTS contracts(repo TEXT PRIMARY KEY, body TEXT);
  CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, repo TEXT, report TEXT);
  CREATE TABLE IF NOT EXISTS failures(repo TEXT, signature TEXT, PRIMARY KEY(repo,signature));
- PRAGMA user_version=1;
+ CREATE TABLE IF NOT EXISTS lab(id INTEGER PRIMARY KEY, data TEXT);
+ PRAGMA user_version=2;
  """)
 
 
@@ -111,6 +112,25 @@ def create(roots, dbfile, port=8765):
             return {"error": "Busy. Retry shortly."}, 409
         try:
             d = parse(request.get_data().decode())
+            if op == "benchmark":
+                require(d.get("approved") is True, "Confirm benchmark execution")
+                result = laboratory.campaign()
+                with db:
+                    db.execute("insert into lab(data) values(?)", (json.dumps(result),))
+                return result
+            if op in ("lab", "csv"):
+                last = db.execute(
+                    "select data from lab order by id desc limit 1"
+                ).fetchone()
+                result = json.loads(last[0]) if last else None
+                if op == "lab":
+                    return dict(last=result)
+                require(
+                    result and d["utc"] == result["utc"], "Reload the latest benchmark"
+                )
+                return Response(
+                    laboratory.csv_text(result["rows"]), mimetype="text/csv"
+                )
             if op == "roots":
                 return dict(roots=list(roots))
             require(
