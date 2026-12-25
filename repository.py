@@ -41,7 +41,13 @@ def git(root, *args, limit=8 * MB, timeout=5):
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
     ) as p:
-        timer = threading.Timer(timeout, p.kill)
+        expired = threading.Event()
+
+        def stop():
+            expired.set()
+            p.kill()
+
+        timer = threading.Timer(timeout, stop)
         timer.start()
         try:
             data = p.stdout.read(limit + 1)
@@ -49,7 +55,8 @@ def git(root, *args, limit=8 * MB, timeout=5):
                 p.kill()
                 raise Invalid("Git output limit exceeded")
             require(
-                p.wait() == 0, "Git read failed. Check repository, revision and timeout"
+                p.wait() == 0 and not expired.is_set(),
+                "Git read failed. Check repository, revision and timeout",
             )
             return data
         finally:
@@ -63,6 +70,17 @@ class Repository:
         require(
             not str(self.root).startswith(("//", "\\\\"))
             and g.is_dir()
+            and not any(
+                part.is_symlink() or part.is_junction()
+                for part in (
+                    self.root,
+                    g,
+                    g / "objects",
+                    g / "objects/info",
+                    g / "objects/pack",
+                )
+            )
+            and not (g / "objects/info/alternates").is_symlink()
             and g.resolve() == g
             and (g / "objects").resolve() == g / "objects"
             and not (g / "objects/info/alternates").exists()
