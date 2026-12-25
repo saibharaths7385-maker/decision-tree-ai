@@ -552,9 +552,12 @@ function laboratory() {
     box(
       flex(
         "<h2>Isolated synthetic Git suite</h2>",
-        btn("Run 48 trials", "campaign", "primary"),
+        group(
+          btn("Settings · 48 trials", "campaign", "primary"),
+          btn("Release · 48 trials", "release"),
+        ),
       ) +
-        "<p>Eight settings cases · three workflows · two passes in reverse order. Hand-selected rules can explain differences. The matched control may tie. No general productivity conclusion.</p>",
+        "<p>Each suite contains eight cases · three workflows · two passes in reverse order. Release adds notes, artifact, license and scope checks. Download results before starting another run. Hand-selected rules can explain differences. The matched control may tie. No general productivity conclusion.</p>",
     ) +
     (!lab
       ? box("No measured trials yet. Start a run to compare workflows.")
@@ -579,7 +582,13 @@ function laboratory() {
         "</div>" +
         box(
           flex(
-            "<h2>" + lab.rows.length + " trials · " + esc(lab.utc) + "</h2>",
+            "<h2>" +
+              esc(lab.suite || "settings") +
+              " · " +
+              lab.rows.length +
+              " trials · " +
+              esc(lab.utc) +
+              "</h2>",
             group(btn("JSON", "labjson"), btn("CSV", "labcsv")),
           ) +
             "<p>" +
@@ -1100,9 +1109,12 @@ function upload(kind) {
 const val = (id) => $("#" + id).value;
 async function act(k) {
   const i = Number(k.match(/-?\d+$/)?.[0]);
-  if (k === "campaign") {
+  if (k === "campaign" || k === "release") {
     notice.textContent = "Running paired trials in temporary repositories…";
-    lab = await api("benchmark", { approved: true });
+    lab = await api("benchmark", {
+      approved: true,
+      suite: k === "release" ? "release" : "settings",
+    });
     render(6);
     return;
   }

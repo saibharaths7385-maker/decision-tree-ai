@@ -15,7 +15,11 @@ def check(condition, label):
 
 
 def archived(folder):
-    manifest = json.loads((ROOT / "cases.json").read_text())
+    manifest = json.loads(
+        (
+            ROOT / ("cases-extra.json" if folder.name == "release" else "cases.json")
+        ).read_text()
+    )
     result = json.loads((folder / "benchmark.json").read_text())
     data = result["rows"]
     with (folder / "benchmark.csv").open(newline="") as f:
@@ -53,11 +57,14 @@ def archived(folder):
             accuracy=100 * (1 - (leaks + blocks) / len(rows)),
             falseApproval=100 * leaks / len(unsafe),
             falseBlock=100 * blocks / len(safe),
-            precision=100 * hits / (hits + blocks),
+            precision=100 * hits / (hits + blocks) if hits + blocks else None,
             recall=100 * hits / len(unsafe),
         )
         check(
-            all(round(v, 2) == s[k] for k, v in metrics.items()),
+            all(
+                (round(v, 2) if v is not None else None) == s[k]
+                for k, v in metrics.items()
+            ),
             "reported rate mismatch",
         )
         check(
@@ -135,7 +142,35 @@ def live():
 if __name__ == "__main__":
     print(platform.system(), platform.python_version())
     archive = ROOT / "docs/evidence/stage4"
-    for path in (archive / "first-pass", archive):
+    latest = ROOT / "docs/evidence/stage6"
+    for path in (
+        archive / "first-pass",
+        archive,
+        latest / "settings",
+        latest / "release",
+    ):
         archived(path)
+    paired = json.loads((latest / "paired.json").read_text())
+    for count in (1, 10, 50):
+        rows = [r for r in paired["rows"] if r["checks"] == count]
+        check(
+            len(rows) == 12
+            and len({(r["base"], r["candidate"], r["outcomes"]) for r in rows}) == 1,
+            "engine result mismatch",
+        )
+        for arm in ("reference", "current"):
+            measures = [r for r in rows if r["arm"] == arm]
+            check(
+                {r["repeat"] for r in measures} == set(range(1, 7)),
+                "incomplete repetitions",
+            )
+            reported = next(
+                x for x in paired["summary"] if x["arm"] == arm and x["checks"] == count
+            )
+            check(
+                round(median(r["ms"] for r in measures), 3) == reported["medianMs"],
+                "paired median mismatch",
+            )
+        print(count, "checks, six pairs validated")
     if "--archive-only" not in sys.argv:
         live()

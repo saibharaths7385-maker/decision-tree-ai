@@ -54,3 +54,36 @@ class Batch(unittest.TestCase):
         with patch("repository.git", side_effect=OSError):
             self.r.prefetch(self.checks)
         self.assertEqual(self.r.read(self.r.trees[0]["welcome.txt"]), "Welcome")
+
+
+class Release(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = laboratory.campaign("release")
+
+    def test_control(self):
+        for row in self.data["rows"]:
+            self.assertFalse(row["error"])
+            self.assertEqual(
+                row["approved"], row["expected"] if row["arm"] != "Baseline" else True
+            )
+
+    def test_arms(self):
+        self.assertEqual(len(self.data["rows"]), 48)
+        self.assertEqual(self.data["suite"], "release")
+        self.assertNotEqual(
+            self.data["contract"], laboratory.digest(laboratory.rules())
+        )
+        self.assertTrue(all(s["disagreements"] == 0 for s in self.data["summary"]))
+
+    def test_closed(self):
+        with self.assertRaises(ValueError):
+            laboratory.campaign("../other")
+
+    def test_missing_notes(self):
+        row = next(
+            x
+            for x in self.data["rows"]
+            if x["case"] == "Missing release notes" and x["arm"] == "DecisionTrace"
+        )
+        self.assertEqual(row["reason"], "R2 Failed")

@@ -151,7 +151,9 @@ def create(roots, dbfile, port=8765, guided=False):
             require(type(d) == dict, "Provide a JSON object")
             if op == "benchmark":
                 require(d.get("approved") is True, "Confirm benchmark execution")
-                result = laboratory.campaign()
+                suite = d.get("suite", "settings")
+                require(suite in ("settings", "release"), "Select settings or release")
+                result = laboratory.campaign(suite)
                 with db:
                     db.execute("insert into lab(data) values(?)", (json.dumps(result),))
                 return result

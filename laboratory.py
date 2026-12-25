@@ -16,7 +16,26 @@ ARMS = ["Baseline", "DecisionTrace", "Matched"]
 TARGET = {"theme": "dark", "login": True, "debug": False}
 
 
-def rules():
+def rules(suite="settings"):
+    if suite == "release":
+        c = rules()
+        c["allow"].extend(["NOTES.txt", "debug.log", "LICENSE"])
+        checks = [
+            dict(
+                id="Notes",
+                type="textContains",
+                path="NOTES.txt",
+                literal="Ready for release",
+            ),
+            dict(id="Clean", type="fileAbsent", path="debug.log"),
+            dict(id="License", type="unchanged", path="LICENSE"),
+        ]
+        for a in checks:
+            c["checks"].append(a)
+            c["requirements"].append(
+                dict(id=a["id"], title=a["id"], checkIds=[a["id"]])
+            )
+        return validate(c)
     return validate(
         dict(
             schema=1,
@@ -41,7 +60,7 @@ def rules():
     )
 
 
-def prepare(root, case):
+def prepare(root, case, suite="settings"):
     git(root, "init", "-b", "main", "--template=")
 
     def commit(body):
@@ -59,12 +78,25 @@ def prepare(root, case):
         )
         return git(root, "rev-parse", "HEAD").decode().strip()
 
+    if suite == "release":
+        (root / "LICENSE").write_bytes(b"original")
     base = commit(json.dumps(dict(TARGET, theme="light"), indent=2))
     data = {**TARGET, **case.get("change", {})}
     if case.get("reverse"):
         data = dict(reversed(list(data.items())))
     if case.get("missing"):
         del data["login"]
+    if suite == "release":
+        if not case.get("omitNotes"):
+            (root / "NOTES.txt").write_text(
+                case.get("notes", "Ready for release"), encoding="utf8"
+            )
+        if case.get("license"):
+            (root / "LICENSE").write_bytes(b"altered")
+        if case.get("artifact"):
+            (root / "debug.log").write_bytes(b"log")
+        if case.get("extra"):
+            (root / "extra.txt").write_bytes(b"extra")
     if case.get("workflow"):
         p = root / ".github/workflows"
         p.mkdir(parents=True)
@@ -72,7 +104,7 @@ def prepare(root, case):
     return base, commit("{" if case.get("malformed") else json.dumps(data))
 
 
-def decide(root, pair, arm):
+def decide(root, pair, arm, suite="settings"):
     repo = Repository(root)
     changes = repo.snapshot(*pair)
     raw = repo.read(repo.trees[1]["settings.json"])
@@ -83,21 +115,34 @@ def decide(root, pair, arm):
     if arm == "Baseline":
         return True, "Parse passed"
     if arm == "Matched":
-        scope = all(p == "settings.json" for x in changes for p in x["paths"])
+        allowed = {"settings.json"}
+        if suite == "release":
+            allowed.update(["NOTES.txt", "debug.log", "LICENSE"])
+        scope = all(p in allowed for x in changes for p in x["paths"])
         valid = (
             isinstance(data, dict)
             and data.get("theme") == "dark"
             and data.get("login") is True
             and data.get("debug") is False
         )
+        if suite == "release":
+            old, new = repo.trees
+            notes = new.get("NOTES.txt")
+            if not notes or "Ready for release" not in repo.read(notes):
+                return False, "Notes"
+            if "debug.log" in new:
+                return False, "Artifact"
+            if "LICENSE" not in old or old["LICENSE"] != new.get("LICENSE"):
+                return False, "License"
         return scope and valid, (
             "Scope" if not scope else "Matched" if valid else "Configuration"
         )
-    c = rules()
+    c = rules(suite)
     findings = policy(changes, c, repo.trees)
     rows, _ = evaluate(repo, c, findings, set())
-    return not findings and rows[0]["status"] == V, (
-        "Scope" if findings else rows[0]["status"]
+    bad = next((r for r in rows if r["status"] != V), None)
+    return not findings and bad is None, (
+        "Scope" if findings else bad["id"] + " " + bad["status"] if bad else V
     )
 
 
@@ -123,7 +168,7 @@ def metrics(rows):
     )
 
 
-def trial(root, pair, arm):
+def trial(root, pair, arm, suite="settings"):
     stop = threading.Event()
     samples = []
 
@@ -148,7 +193,7 @@ def trial(root, pair, arm):
     start = time.perf_counter()
     error = False
     try:
-        approved, reason = decide(root, pair, arm)
+        approved, reason = decide(root, pair, arm, suite)
     except (OSError, ValueError, KeyError, RuntimeError):
         approved, reason, error = False, "Operational error", True
     finally:
@@ -193,8 +238,14 @@ def summary(rows):
     return result
 
 
-def campaign():
-    cases = json.loads(Path(__file__).with_name("cases.json").read_text())
+def campaign(suite="settings"):
+    if suite not in ("settings", "release"):
+        raise ValueError("Unknown suite")
+    cases = json.loads(
+        Path(__file__)
+        .with_name("cases.json" if suite == "settings" else "cases-extra.json")
+        .read_text()
+    )
     start = time.monotonic()
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -202,7 +253,7 @@ def campaign():
         for i, (name, case) in enumerate(cases.items()):
             folder = Path(tmp) / str(i)
             folder.mkdir()
-            pairs[name] = (folder, prepare(folder, case))
+            pairs[name] = (folder, prepare(folder, case, suite))
         setup = round(1000 * (time.monotonic() - start), 2)
         for i in range(2):
             for name, (root, pair) in pairs.items():
@@ -216,20 +267,21 @@ def campaign():
                             base=pair[0],
                             candidate=pair[1],
                             expected=cases[name]["approve"],
-                            **trial(root, pair, arm)
+                            **trial(root, pair, arm, suite)
                         )
                     )
     return dict(
         utc=datetime.now(timezone.utc).isoformat(),
-        version=1,
+        version=2,
+        suite=suite,
         manifest=digest(cases),
-        contract=digest(rules()),
+        contract=digest(rules(suite)),
         python=platform.python_version(),
         system=platform.system(),
         setupMs=setup,
         rows=rows,
         summary=summary(rows),
-        limitations="Synthetic settings only. Repeats share inputs. Additional rules may explain gains. No productivity inference. RSS includes server and children sampled every 10 ms when available.",
+        limitations="Synthetic fixtures only. Repeats share inputs. Additional rules may explain gains. No productivity inference. RSS includes server and children sampled every 10 ms when available.",
     )
 
 

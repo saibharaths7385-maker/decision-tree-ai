@@ -1,0 +1,15 @@
+360 360
+768 768
+1024 1024
+1366 1366
+1440 1440
+360 360 dark
+768 768 dark
+1024 1024 dark
+1366 1366 dark
+1440 1440 dark
+unsafe Blocked 45.61 ['Supported claim', 'Contradicted claim', 'No claim supplied', 'Contradicted claim', 'Insufficient evidence', 'No claim supplied', 'No claim supplied', 'No claim supplied', 'No claim supplied']
+corrected Approved 27.9 ['Supported claim', 'Supported claim', 'No claim supplied', 'Supported claim', 'Supported claim', 'No claim supplied', 'No claim supplied', 'No claim supplied', 'No claim supplied']
+settings [('Baseline', 37.5, 28.895, 0), ('DecisionTrace', 100, 30.514, 0), ('Matched', 100, 25.646, 0)]
+release [('Baseline', 25, 26.123, 0), ('DecisionTrace', 100, 37.165, 0), ('Matched', 100, 31.937, 0)]
+console []
