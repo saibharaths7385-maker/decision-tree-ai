@@ -2,9 +2,11 @@
 
 **Every AI Decision Must Be Accountable.**
 
-Stage 3 · Working local review application. Seven functional views and a clearly marked pending Benchmark Lab.
+Stage 4 · Eight local views including the Requirement Evidence Graph, Completion Claim Audit and Benchmark Laboratory.
 
-![Synthetic review run](docs/evidence/stage3/overview.png)
+[Guided demo](docs/04-product/demo-guide.md) · [Lab methodology](docs/04-product/benchmark-methodology.md) · [Limitations](docs/04-product/known-limitations.md) · [Development evidence](docs/evidence/codex-session-log.md)
+
+![Synthetic review run](docs/evidence/stage4/overview.png)
 
 ## Quick start
 
@@ -31,12 +33,12 @@ This is an example only. Add a matching full candidate hash in commit for report
 
 - Use developer-owned regular clones with trusted Git configuration. No arbitrary shell execution or checkout. This is not a sandbox for hostile Git metadata. Linked worktrees, alternate object stores and ambiguous Windows paths are unsupported.
 - On port conflicts use `python app.py --port 8770` and the matching numeric loopback URL. Reload after restarts or stale approvals. One synchronous review runs at a time. If a check exceeds its budget, reduce input size. Text must be UTF-8 without NUL bytes.
-- Latest contract and review history persist unencrypted in .decisiontrace/reviews.sqlite under LOCALAPPDATA or the home directory. Demo commits are recreated at startup. History shows the latest ten runs. Event bodies are session-only. Exact repeats compare assertion definitions and reason codes within a repository. Historical runs never prove new revisions.
-- Run `python -m unittest -v` and `python tools/timing.py` for tests and an isolated 100-file timing probe. Windows execution, full benchmarking, process-tree memory and cross-platform release qualification are pending.
+- Latest contract and review history persist unencrypted in .decisiontrace/reviews.sqlite under LOCALAPPDATA or the home directory. Demo commits are recreated at startup. History shows the latest ten runs. Opt-in event persistence retains sanitized metadata. Clear events removes saved observations. Exact repeats compare assertion definitions and reason codes within a repository. Historical runs never prove new revisions.
+- Run `python -m unittest -v` and `python tools/timing.py` for tests and an isolated 100-file timing probe. Optional memory sampling uses python -m pip install psutil before launching. Windows execution and cross-platform release qualification remain pending.
 
 ## Design history
 
-The proposed offline tool compares a Git change with reviewer-defined requirements. A report separates observed changes, supplied claims and independently checked outcomes. For example, a correct theme update can still be blocked by an unrelated workflow edit.
+The offline tool compares a Git change with reviewer-defined requirements. A report separates observed changes, supplied claims and independently checked outcomes. For example, a correct theme update can still be blocked by an unrelated workflow edit.
 
 Start with the [problem](docs/01-understand/problem-definition.md), [scope](docs/01-understand/scope.md), [requirements](docs/01-understand/requirements.md) and [acceptance tests](docs/01-understand/acceptance-criteria.md). Review the [benchmark](docs/01-understand/benchmark-plan.md), [schedule](PLANS.md) and [evidence tracker](docs/evidence/lifecycle-tracker.md).
 

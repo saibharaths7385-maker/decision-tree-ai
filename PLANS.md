@@ -1,6 +1,6 @@
 # Five-day working plan
 
-Proposed schedule from the participant's approximate remaining time. Days are independent of official lifecycle names. Stage 1 conditionally approved. Stage 2 design only. Implementation awaits approval.
+Proposed schedule from the participant's approximate remaining time. Days are independent of official lifecycle names. Stages 1–3 approved. Stage 4 delivered for review. The original schedule below is historical. Await approval before Stage 5.
 
 Day | Work | Exit evidence
 ---|---|---

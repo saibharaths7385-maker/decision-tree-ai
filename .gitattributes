@@ -1,1 +1,2 @@
-docs/evidence/stage4/*.csv -text -diff
+docs/evidence/stage4/**.csv -text -diff
+docs/evidence/stage4/first-pass/*.csv -text -diff

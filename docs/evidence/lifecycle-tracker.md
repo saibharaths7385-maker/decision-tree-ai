@@ -5,9 +5,9 @@ Official verification count 0/8. Stage 1 label supplied by participant. Workshop
 Slot | Name | Evidence status
 ---|---|---
 1 | Understand | [S01](codex-session-log.md) prepared for review
-2 | Pending verification | S02 internal Architecture and Technical Design, pending review
-3 | Pending verification | S03 Core implementation, internal review pending
-4 | Pending verification | No evidence yet
+2 | Pending verification | S02 internal Architecture and Technical Design, approved
+3 | Pending verification | S03 Core implementation, approved
+4 | Pending verification | S04 Product completion · [validation](stage4/tests.txt), [dashboard](stage4/overview.png), [trials](stage4/benchmark.json)
 5 | Pending verification | No evidence yet
 6 | Pending verification | No evidence yet
 7 | Pending verification | No evidence yet

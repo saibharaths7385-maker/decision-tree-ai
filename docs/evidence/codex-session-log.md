@@ -44,3 +44,19 @@ Linux timing probe on a disposable 100-file Git fixture, 10 changed JSON files a
 Corrections included creating missing storage parents, supporting deletion of the last requirement as a draft, rejecting unknown preview fields and preserving selected context on failed comparisons. Browser scripts initially selected duplicate buttons and expected exact text in a composite row. Fixed selectors and reran. Sandbox socket restrictions required authorized server and headless browser execution.
 
 Coverage by implementation scope, not formal acceptance certification. R01 committed snapshots only, R02–R08 core workflow, R09–R10 partial hardening, R11–R12 pending platform and release trials, R13 implemented, R14 advisory metadata subset, R15 exact repeats only, R16 implemented, R17 partial security testing, R18 seven working views, R19 working review flow, R20 pending. Next verify Windows, finish benchmarks and harden trust boundaries.
+
+## S04 · internal product completion
+
+First environment reading 2026-12-25 23:02:51 UTC. Started on main at 5afcb23 with eight commits. Used shell inspection, Git, Python unittest, Flask and Waitress, SQLite, Node syntax checks, formatting, Playwright Chromium, screenshots, psutil sampling and archive validation. Local application only. No deployment or publication.
+
+- c2c5d15 · repository.py. Baseline python -m unittest produced 27 passes and a race in test_bounds. Record timer expiration separately from Git exit status. All 28 original tests subsequently passed.
+- f5be814 · cases.json. Freeze eight expected labels before measurement.
+- f4951f1 · laboratory.py and app.py. Isolated pair generation, scoring, storage and exports.
+- 2c5119f · audit.py, app.py, demo.py and reports.py. Revision-bound claims, event storage and failure counts.
+- e94d616 · static assets, template, app.py, reports.py and laboratory.py. Interactive views. Initial setup could not commit the identical wrong-theme file. Changed baseline whitespace before scoring without changing labels or values.
+- 57e00ae · typed editor, ZIP, app and audit safeguards, Windows scripts, test_product.py and attributes. A deliberately invalid path first produced an expected HTTP 422 in Chromium. Local form validation now catches that input before submission. Server checks remain.
+- Closing update · README, AGENTS, PLANS, four product notes, four competition logs and stage4 evidence directory.
+
+Validated the live app on 127.0.0.1 port 8774 in a disposable Linux profile. Temporary Playwright script exercised all eight views, graph and audit, imports with stale claims, search, status filtering, mobile menu, both themes, create/edit/delete, literal HTML rendering, error state, review downloads and lab exports. At widths 360, 768, 1024, 1366 and 1440 the Overview page did not overflow in either theme. Final browser console error list was empty. Scope excludes formal accessibility testing.
+
+[Unsafe](stage4/unsafe.json) blocked in 44.38 ms, [corrected](stage4/corrected.json) approved in 40.89 ms. See [graph](stage4/graph.png), [audit](stage4/audit.png), [lab](stage4/lab-summary.png), [first pass](stage4/first-pass/benchmark.json) and [method](../04-product/benchmark-methodology.md). The optional profiler was supplied by the host Python environment. python tools/timing.py was monitored with a 5 ms process-tree sampler. [Timing](stage4/timing.txt) includes three review times with fixture setup included only in memory. See [tests](stage4/tests.txt) and [remaining boundaries](../04-product/known-limitations.md). Next decision is approval for native Windows, security and accessibility work.

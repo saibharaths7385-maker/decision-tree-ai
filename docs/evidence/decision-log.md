@@ -14,3 +14,7 @@ Participant conditionally accepted S01 and rejected CLI-only delivery. [ADR01–
 ## S03 · Core implementation
 
 Use launcher-approved roots and committed snapshots even when the worktree has edits. Keep latest contracts and frozen safe result records locally. A single synchronous lock and short-lived approvals simplify the first build. The API uses POST actions under /api/v1 instead of the proposed job queue. Groups are multiple checks linked to one requirement. Reject empty imported contracts but permit empty local drafts. Defer three-arm benchmarks, semantic similarity, event history and external test imports.
+
+## S04 · internal product completion
+
+Keep the same baseline and rule set across the two guided candidates. Replace the previously unmapped owner review demonstration with a testable health assertion. Distinguish supplied claims from deterministic checks. Retain approved event metadata only on opt-in. Keep file contents out of exports. Prefer a per-run evidence ZIP over exporting all history. Defer raw diffs and external result integrations. Keep first-pass measurements even when timing order changes.
