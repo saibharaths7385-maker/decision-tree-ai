@@ -13,7 +13,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    14px/1.5 "Segoe UI",
+    0.875rem/1.5 "Segoe UI",
     Arial,
     sans-serif;
 }
@@ -54,13 +54,13 @@ summary {
   height: 82px;
   padding: 0 9px;
   font-weight: 700;
-  font-size: 19px;
+  font-size: 1.1875rem;
   letter-spacing: -0.7px;
   white-space: nowrap;
 }
 .brand small {
   color: #af9fff;
-  font-size: 16px;
+  font-size: 1.0rem;
 }
 nav {
   flex: 1;
@@ -70,7 +70,7 @@ nav small {
   margin: 22px 14px 10px;
   color: #939cb9;
   text-transform: uppercase;
-  font-size: 10px;
+  font-size: 0.625rem;
   letter-spacing: 1.7px;
   font-weight: 700;
 }
@@ -136,7 +136,7 @@ header {
 }
 #theme,
 #menu {
-  font-size: 19px;
+  font-size: 1.1875rem;
   border: none;
   padding: 6px;
 }
@@ -152,11 +152,11 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: 29px;
+  font-size: 1.8125rem;
   letter-spacing: -1px;
 }
 h2 {
-  font-size: 17px;
+  font-size: 1.0625rem;
   letter-spacing: -0.35px;
 }
 p,
@@ -165,12 +165,12 @@ small,
   color: var(--muted);
 }
 small {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 code,
 .mono {
   font:
-    12px/1.5 Consolas,
+    0.75rem/1.5 Consolas,
     monospace;
   overflow-wrap: anywhere;
 }
@@ -193,7 +193,7 @@ button {
   font-weight: 600;
   cursor: pointer;
   justify-content: center;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 button:hover,
 summary:hover {
@@ -247,7 +247,7 @@ summary:hover {
   transform: rotate(-90deg);
 }
 strong {
-  font-size: 31px;
+  font-size: 1.9375rem;
   letter-spacing: -1px;
 }
 .legend {
@@ -273,7 +273,7 @@ strong {
 .tag {
   display: inline-flex;
   align-items: center;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 22px;
   font-weight: 600;
   border-radius: 6px;
@@ -313,7 +313,7 @@ summary {
 }
 summary:after {
   content: "›";
-  font-size: 19px;
+  font-size: 1.1875rem;
   color: var(--muted);
 }
 details[open] summary:after {
@@ -326,7 +326,7 @@ details[open],
 .head {
   font-weight: 600;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   cursor: default;
   padding-block: 10px;
 }
@@ -344,7 +344,7 @@ details[open],
   margin-top: 12px;
 }
 label {
-  font-size: 13px;
+  font-size: 0.8125rem;
   display: block;
   font-weight: 600;
 }
@@ -356,7 +356,7 @@ label > * {
 }
 textarea {
   min-height: 115px;
-  font: 13px/1.6 monospace;
+  font: 0.8125rem/1.6 monospace;
 }
 .fields {
   display: grid;
@@ -414,7 +414,7 @@ input[type="search"] {
 }
 .tag.demo {
   letter-spacing: 0.5px;
-  font-size: 10px;
+  font-size: 0.625rem;
 }
 button:focus-visible,
 input:focus-visible,
@@ -460,10 +460,10 @@ pre {
   }
   #context {
     gap: 4px;
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   #context code {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
   section {
     padding-top: 18px;
@@ -494,7 +494,7 @@ pre {
     display: none;
   }
   h1 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .grid {
     gap: 0;
@@ -517,7 +517,7 @@ body {
   --radius: 15px;
   --gap: 16px;
   --shadow: 0 3px 10px #0b113506;
-  --label: 11px;
+  --label: 0.6875rem;
   --edge: 1px solid var(--line);
   font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
@@ -532,7 +532,7 @@ body {
 }
 nav button {
   padding-inline: 10px;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 nav button.active {
   background: #423686;
@@ -547,7 +547,7 @@ header {
 }
 h1 {
   letter-spacing: -0.04em;
-  font-size: 30px;
+  font-size: 1.875rem;
 }
 .guide,
 .verdict {
@@ -585,7 +585,7 @@ h1 {
   border-left-color: #11ad89;
 }
 .verdict b {
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 .verdict button:first-child {
   color: var(--accent);
@@ -635,7 +635,7 @@ h1 {
   position: absolute;
   right: -24px;
   top: 42%;
-  font-size: 18px;
+  font-size: 1.125rem;
   color: var(--accent);
 }
 .flow li:nth-child(3):after {
@@ -727,7 +727,7 @@ section,
   }
   .flow li:not(:last-child):after {
     content: "↓";
-    font-size: 14px;
+    font-size: 0.875rem;
     left: 50%;
     top: 98%;
   }
@@ -778,7 +778,7 @@ section,
     order: 4;
   }
   h1 {
-    font-size: 25px;
+    font-size: 1.5625rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -788,3 +788,22 @@ section,
     scroll-behavior: auto !important;
   }
 }
+
+header { height:auto; min-height:66px; flex-wrap:wrap }
+#context { min-width:110px; overflow-wrap:anywhere }
+#preferences {font-size:1.25rem; border:none; padding:6px}
+dialog {width:min(430px,95vw); max-height:92dvh; border:1px solid var(--line); border-radius:22px; padding:clamp(16px,4vw,30px); background:var(--card);color:var(--ink);box-shadow:0 24px 95px #0003}
+dialog::backdrop {background:#101730cc;backdrop-filter:blur(5px)}
+dialog[open],#entry {display:grid;gap:14px}
+dialog label,dialog input,dialog select,dialog meter {width:100%;min-width:0}
+dialog label {display:grid;gap:5px}
+.demoKey {padding:14px;border-radius:12px;background:var(--soft);color:var(--accent)}
+#loginError {color:var(--ink)}
+#loginError:empty {display:none}
+#level {height:18px;accent-color:var(--accent)}
+#settings button:disabled {opacity:.55;cursor:default}
+nav button {height:auto;overflow-wrap:anywhere}
+nav svg {flex-shrink:0}
+body:not(.entered) main,body:not(.entered) aside {visibility:hidden}
+button[hidden] {display:none}
+@media(max-width:800px){header{min-height:78px}#context code{overflow-wrap:anywhere}}

@@ -131,6 +131,7 @@ def create(roots, dbfile, port=8765, guided=False):
             {
                 "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'",
                 "Cache-Control": "no-store",
+                "Permissions-Policy": "microphone=(self), camera=(), geolocation=()",
                 "Referrer-Policy": "no-referrer",
                 "Cross-Origin-Resource-Policy": "same-origin",
                 "X-Content-Type-Options": "nosniff",
@@ -140,7 +141,7 @@ def create(roots, dbfile, port=8765, guided=False):
 
     @app.get("/")
     def index():
-        return render_template("index.html", token=token)
+        return render_template("index.html", token=token, owner=any(k != "demo" for k in roots))
 
     @app.post("/api/v1/<op>")
     def api(op):

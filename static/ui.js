@@ -1,3 +1,4 @@
+import {setup, translate, statusText} from "./preferences.js";
 const $ = (q) => document.querySelector(q),
   area = $("section"),
   notice = $("#notice");
@@ -34,9 +35,9 @@ const btn = (label, id, cls = "") =>
   '" data-act="' +
   id +
   '">' +
-  label +
+  (({preview:translate(26),run:translate(27),unsafe:"A · "+translate(28),corrected:"B · "+translate(29),audit:translate(30)})[id] || label) +
   "</button>";
-const tag = (s) => '<span class="tag ' + esc(s) + '">' + esc(s) + "</span>";
+const tag = (s) => '<span class="tag ' + esc(s) + '">' + esc(statusText(s)) + "</span>";
 const box = (s) => '<div class="card pad stack">' + s + "</div>";
 const flex = (a, b) => '<div class="flex between">' + a + b + "</div>";
 const row = (a, b) => '<div class="row">' + a + b + "</div>";
@@ -1017,7 +1018,7 @@ function render(n = page) {
   area.innerHTML =
     flex(
       "<div><h1>" +
-        pages[n] +
+        translate(n) +
         "</h1><p>" +
         (run
           ? "Run " +
@@ -1314,18 +1315,11 @@ $("nav").innerHTML = pages
       ),
   )
   .join("");
-for (const [id, cls] of [
-  ["theme", "dark"],
-  ["menu", "collapsed"],
-]) {
-  if (localStorage.getItem(cls) === "1" && (id === "theme" || innerWidth > 800))
-    document.body.classList.add(cls);
-  $("#" + id).onclick = () => {
-    const active = document.body.classList.toggle(cls);
-    if (id === "theme" || innerWidth > 800)
-      localStorage.setItem(cls, active ? "1" : "0");
-  };
-}
+if (localStorage.getItem("collapsed")==="1" && innerWidth>800) document.body.classList.add("collapsed");
+$("#menu").onclick=()=>{
+  const collapsed=document.body.classList.toggle("collapsed");
+  if(innerWidth>800)localStorage.setItem("collapsed",collapsed?"1":"0");
+};
 document.querySelectorAll("nav button").forEach((b, i) => {
   b.title = pages[i];
   b.setAttribute("aria-label", pages[i]);
@@ -1340,8 +1334,8 @@ document.addEventListener("click", (e) => {
   if (innerWidth <= 800) document.body.classList.remove("collapsed");
   task(() => act(b.dataset.act));
 });
-task(async () => {
-  roots = (await api("roots")).roots;
+setup(demoOnly => task(async () => {
+  roots = demoOnly ? ["demo"] : (await api("roots")).roots;
   try {
     await openRepo(roots[0]);
   } catch (error) {
@@ -1351,4 +1345,4 @@ task(async () => {
     throw error;
   }
   render();
-});
+}));

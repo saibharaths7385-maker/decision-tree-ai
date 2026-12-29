@@ -1,0 +1,150 @@
+import { languages, words } from "./languages.js";
+const $ = id => document.getElementById(id);
+let locale = localStorage.getItem("language") || "en";
+if (!languages.some(([key])=>key===locale)) locale="en";
+let labels=words(locale);
+export const translate = i => labels[i];
+const statuses=words("en").slice(31,36);
+export function statusText(s){
+  const i=statuses.indexOf(s);
+  return i<0 ? s : labels[i+31];
+}
+function applyLanguage(code){
+  locale=code;
+  labels=words(code);
+  document.documentElement.lang=code;
+  localStorage.setItem("language",code);
+  document.querySelectorAll(".locale").forEach(select=>select.value=code);
+  document.querySelectorAll("[data-t]").forEach(node=>node.textContent=labels[node.dataset.t]);
+  document.querySelectorAll("nav button").forEach((b,i)=>{
+    b.lastChild.textContent=labels[i];
+    b.title=labels[i];
+    b.setAttribute("aria-label",labels[i]);
+  });
+  $("preferences").setAttribute("aria-label",labels[9]);
+  $("theme").setAttribute("aria-label",labels[10]);
+  $("loginError").textContent="";
+  document.querySelectorAll("section h1").forEach(h=>{
+    const active=[...document.querySelectorAll("nav button")].findIndex(b=>b.classList.contains("active"));
+    if(active>=0) h.textContent=labels[active];
+  });
+  document.querySelectorAll(".tag").forEach(node=>{
+    const key=statuses.find(s=>node.classList.contains(s));
+    if(key) node.textContent=statusText(key);
+  });
+  for(const [action,i] of Object.entries({preview:26,run:27,unsafe:28,corrected:29,audit:30})){
+    document.querySelectorAll('[data-act="'+action+'"]').forEach(b=>b.textContent=labels[i]);
+  }
+}
+function audioControls(){
+  let stream,context,frame,timer,generation=0;
+  const status=$("micStatus"), select=$("devices");
+  function stop(message=""){
+    generation++;
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    stream?.getTracks().forEach(t=>t.stop());
+    context?.close().catch(()=>{});
+    context=stream=null;
+    $("level").value=0;
+    $("startMic").disabled=false;
+    $("stopMic").disabled=true;
+    status.textContent=message;
+  }
+  async function start(){
+    stop();
+    if(!navigator.mediaDevices?.getUserMedia||!window.AudioContext){
+      stop("Microphone unavailable. Open the local URL in a supported browser.");return;
+    }
+    const id=generation, device=select.value;
+    $("startMic").disabled=true;
+    $("stopMic").disabled=false;
+    status.textContent="Waiting for microphone permission…";
+    timer=setTimeout(()=>stop("Test timed out."),30000);
+    try{
+      context=new AudioContext();
+      await context.resume();
+      if(id!==generation)return;
+      const input=await navigator.mediaDevices.getUserMedia({audio:device?{deviceId:{exact:device}}:true,video:false});
+      if(id!==generation){input.getTracks().forEach(t=>t.stop());return}
+      stream=input;
+      stream.getAudioTracks()[0].onended=()=>{if(id===generation)stop("Microphone disconnected.")};
+      const analyser=context.createAnalyser();
+      context.createMediaStreamSource(stream).connect(analyser);
+      const data=new Float32Array(analyser.fftSize);
+      function draw(){
+        if(id!==generation)return;
+        analyser.getFloatTimeDomainData(data);
+        $("level").value=Math.min(1,5*Math.sqrt(data.reduce((sum,x)=>sum+x*x,0)/data.length));
+        frame=requestAnimationFrame(draw);
+      }
+      draw();
+      status.textContent="Listening locally · speak to check the level";
+      const devices=await navigator.mediaDevices.enumerateDevices();
+      if(id!==generation)return;
+      select.replaceChildren(new Option("Default",""));
+      for(const d of devices.filter(d=>d.kind==="audioinput"&&d.deviceId))
+        select.add(new Option(d.label||"Input "+select.length,d.deviceId));
+      select.value=device;
+    }catch(error){
+      if(id===generation)stop(error.name==="NotAllowedError"?"Permission denied. Allow microphone access in browser settings.":"Input unavailable. Check the microphone and try again.");
+    }
+  }
+  $("startMic").onclick=start;
+  $("stopMic").onclick=()=>stop();
+  select.onchange=()=>{if(stream)start()};
+  $("settings").onclose=()=>stop();
+  window.addEventListener("pagehide",()=>stop());
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+}
+export function setup(enter){
+  for(const select of document.querySelectorAll(".locale")){
+    for(const [key,name] of languages)select.add(new Option(name,key));
+    select.onchange=()=>applyLanguage(select.value);
+  }
+  applyLanguage(locale);
+  const media=matchMedia("(prefers-color-scheme: dark)");
+  const palette=$("palette");
+  palette.value=localStorage.getItem("palette")||(localStorage.getItem("dark")==="1"?"dark":"system");
+  function theme(){
+    document.body.classList.toggle("dark",palette.value==="dark"||palette.value==="system"&&media.matches);
+    localStorage.setItem("palette",palette.value);
+  }
+  palette.onchange=theme;
+  media.onchange=theme;
+  $("theme").onclick=()=>{palette.value=document.body.classList.contains("dark")?"light":"dark";theme()};
+  theme();
+  let size=Number(localStorage.getItem("textSize"))||100;
+  function scale(value){
+    size=Math.min(150,Math.max(80,value));
+    document.documentElement.style.fontSize=size+"%";
+    $("resetSize").textContent=size+"%";
+    $("smaller").disabled=size<=80;
+    $("larger").disabled=size>=150;
+    localStorage.setItem("textSize",size);
+  }
+  scale(size);
+  $("smaller").onclick=()=>scale(size-10);
+  $("larger").onclick=()=>scale(size+10);
+  $("resetSize").onclick=()=>scale(100);
+  $("preferences").onclick=()=>$("settings").showModal();
+  $("closePrefs").onclick=()=>$("settings").close();
+  $("logout").onclick=()=>location.reload();
+  audioControls();
+  const welcome=$("welcome");
+  welcome.oncancel=e=>e.preventDefault();
+  welcome.showModal();
+  function open(demo){
+    $("entry").reset();
+    welcome.close();
+    document.body.classList.add("entered");
+    enter(demo);
+  }
+  $("owner").onclick=()=>open(false);
+  $("fill").onclick=()=>{$("username").value="judge";$("pass").value="trace"};
+  $("entry").onsubmit=e=>{
+    e.preventDefault();
+    if($("username").value.trim()==="judge"&&$("pass").value==="trace")open(true);
+    else $("loginError").textContent=labels[36];
+  };
+}

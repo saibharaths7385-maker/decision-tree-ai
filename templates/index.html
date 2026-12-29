@@ -29,11 +29,39 @@
       <header>
         <button id="menu" aria-label="Toggle navigation">☰</button>
         <div id="context"></div>
+        <button id="preferences" aria-label="Settings">⚙</button>
         <button id="theme" aria-label="Toggle theme">◐</button>
       </header>
       <div id="notice" role="status"></div>
       <section></section>
     </main>
+    <dialog id="welcome" aria-labelledby="welcomeTitle">
+      <img src="/static/icon.svg" width="42" alt="">
+      <h1 id="welcomeTitle">DecisionTrace AI</h1>
+      <p data-t="18"></p>
+      <label><span data-t="8"></span><select class="locale" id="welcomeLanguage"></select></label>
+      <form id="entry" autocomplete="off">
+        <div class="demoKey"><b data-t="19"></b> · judge / trace<br><small data-t="20"></small></div>
+        <label><span data-t="21"></span><input id="username" required maxlength="32" autocapitalize="none"></label>
+        <label><span data-t="22"></span><input id="pass" type="password" autocomplete="off" required maxlength="32"></label>
+        <p id="loginError" role="alert"></p>
+        <button class="primary" data-t="23"></button>
+        <button type="button" id="fill" data-t="24"></button>
+      </form>
+      <button id="owner" {% if not owner %}hidden{% endif %}>Open launcher-approved workspace</button>
+    </dialog>
+    <dialog id="settings" aria-labelledby="settingsTitle">
+      <div class="flex between"><h2 id="settingsTitle" data-t="9"></h2><button id="closePrefs" aria-label="Close">×</button></div>
+      <label><span data-t="8"></span><select class="locale" id="language"></select></label>
+      <label><span data-t="10"></span><select id="palette"><option value="system" data-t="11"></option><option value="light" data-t="12"></option><option value="dark" data-t="13"></option></select></label>
+      <div class="flex between"><span data-t="14"></span><button id="smaller" aria-label="Decrease font size">A−</button><button id="resetSize" aria-label="Reset font size"></button><button id="larger" aria-label="Increase font size">A+</button></div>
+      <label><span data-t="15"></span><select id="devices"><option value="">Default</option></select></label>
+      <meter id="level" min="0" max="1" value="0" aria-label="Input level"></meter>
+      <p id="micStatus" role="status"></p>
+      <div class="flex"><button id="startMic" data-t="16"></button><button id="stopMic" data-t="17" disabled></button></div>
+      <small>Local level test only · no recording or upload · stops after 30 seconds</small>
+      <button id="logout" data-t="25"></button>
+    </dialog>
     <script type="module" src="/static/ui.js"></script>
   </body>
 </html>
