@@ -10,7 +10,7 @@ Judge preview · Eight local views including the Requirement Evidence Graph, Com
 
 ## Portable Windows package
 
-Open [Verify DecisionTrace](https://github.com/saibharaths7385-maker/decision-tree-ai/actions/workflows/verify.yml), choose a successful main-branch push and download **DecisionTrace-Windows** under Artifacts. GitHub requires sign-in for these downloads. Artifacts expire after seven days. You can also build from source below.
+Check [GitHub Releases](https://github.com/saibharaths7385-maker/decision-tree-ai/releases) for a published judge preview. Download the Windows ZIP and checksum directly when available. For temporary builds, open [Verify DecisionTrace](https://github.com/saibharaths7385-maker/decision-tree-ai/actions/workflows/verify.yml), choose a successful main-branch push and download **DecisionTrace-Windows** under Artifacts. GitHub requires sign-in for these downloads. Artifacts expire after seven days. You can also build from source below.
 
 1. Install a supported Git for Windows with Git on PATH. Python is bundled with the portable app.
 2. Extract the artifact. Check the enclosed ZIP with PowerShell using `Get-FileHash .\DecisionTrace-Windows-AMD64.zip -Algorithm SHA256` and compare it with the adjacent checksum file. This checks file integrity only. The executable is unsigned.
@@ -19,7 +19,14 @@ Open [Verify DecisionTrace](https://github.com/saibharaths7385-maker/decision-tr
 
 To build locally, install Python 3.12 with its launcher and Git, then run **build-windows.bat** in a terminal. The first build needs an internet connection. The ZIP appears in **dist** after live checks on a fresh extraction. A Linux build uses `python -m pip install -r requirements-build.txt` and `python tools/build_release.py` in a clean virtual environment. Build on the same operating system as your target.
 
-Pull requests to main run project tests on Windows and Ubuntu with read-only repository access. Only main-branch builds can upload the Windows archive and checksum. These checks test DecisionTrace itself. They do not review external pull requests against your personal requirements.
+Pull requests to main run tests on Windows and Ubuntu. A separate read-only review job uses the base branch’s engine and review-policy.json to inspect the proposed Git merge. That job never executes candidate code. The ordinary unit-test jobs do run the project tests. The four policy requirements check specific source markers and file presence. They cannot certify behavior. Workflow edits, sensitive files and paths outside the allowlist block the review. This check does not enforce branch protection. A separate manual main-only release job publishes the tested Windows ZIP and checksum when explicitly requested.
+
+## Reviewer tools
+
+- **Requirements → Draft checks** converts exact English acceptance statements into editable checks. Preview before adding them. Seven patterns are shown in the editor. Unsupported wording rejects the entire draft. No model or API is involved.
+- **Overview → Verification timeline** shows the latest ten reviews. Replay uses the original Git pair and matching rules. It discards live session claims and events after confirmation, then requests fresh approval. Missing commits or changed rules prevent replay.
+- **Settings → Hands-free navigation** uses an installed on-device speech recognition pack where supported. Say the exact menu label in the selected language. No remote fallback or voice approval. Alt+1 through Alt+8 switch views without audio. Translations cover the main controls and walkthrough. Technical details and statement syntax still use English.
+- **CLI for trusted clones**. Run `python -I tools/check_change.py ROOT BASE_SHA CANDIDATE_SHA review-policy.json --approve-read` from this project. Supply full hashes and an approved contract. The command returns zero only for a passing decision. It neither writes history nor changes the reviewed clone.
 
 ## Judge access
 
