@@ -66,6 +66,12 @@ def demo():
 def revisions(root):
     return git(root,"rev-list","--max-count=100","HEAD").decode().splitlines()
 
+def unique_fields(entries):
+    obj = dict(entries)
+    if len(obj) != len(entries):
+        raise ValueError("Duplicate keys")
+    return obj
+
 def tree(root, rev, paths):
     result = {}
     total = 0
@@ -77,6 +83,8 @@ def tree(root, rev, paths):
         p = name.decode()
         if len(result)>=5000 or len(p)>400 or "\\" in p or any(x in ("",".","..") for x in p.split("/")):
             raise ValueError()
+        if any(ord(ch)<32 for ch in p):
+            raise ValueError()
         if mode not in ("100644","100755"):
             raise ValueError()
         item = result[p] = {"oid":mode+":"+oid}
@@ -87,7 +95,9 @@ def tree(root, rev, paths):
             raw = git(root,"cat-file","blob",oid,limit=65536)
             if b"\0" not in raw:
                 try:
-                    item["text"] = raw.decode()
+                    text = raw.decode()
+                    if not re.search(r"(?i)(password|passwd|api[_-]?key|token|authorization|secret|-----BEGIN |gh[pousr]_|AKIA[A-Z0-9]{16})",text):
+                        item["text"] = text
                 except UnicodeError:
                     pass
     return result
@@ -119,7 +129,7 @@ def asset(name):
 @app.post("/<op>")
 def api(op):
     try:
-        d = request.get_json()
+        d = json.loads(request.get_data(), object_pairs_hook=unique_fields)
         root = roots[d["repo"]]
         if op=="context":
             return jsonify(repos=list(roots),commits=revisions(root),cases=cases if d["repo"]=="Demo" else {})
