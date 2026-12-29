@@ -1,0 +1,79 @@
+// Optional development dependency: Playwright and Chromium. No live audio.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {spawn}=require('node:child_process');
+const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
+(async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'dt-ui-'));
+ const url='http://127.0.0.1:18965';
+ const server=spawn(process.env.PYTHON||'python',['app.py','--port','18965'],{env:{...process.env,LOCALAPPDATA:dir},stdio:['ignore','pipe','inherit']});
+ let browser;
+ try{
+ await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('exit',()=>reject(Error('server failed')))});
+ browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--use-fake-device-for-media-stream']});
+ const context=await browser.newContext({permissions:['microphone']});
+ const p=await context.newPage(), errors=[];
+ p.on('pageerror',e=>errors.push(String(e)));
+ p.on('console',m=>{if(m.type()==='error')console.log(m.text())});
+ p.setDefaultTimeout(4500);
+ const click=s=>p.click(s), shot=name=>process.env.SHOTS?p.screenshot({path:path.join(process.env.SHOTS,name+'.png')}):null;
+ await p.goto(url);
+ await p.waitForSelector('#welcome[open]');
+ await shot('entry');
+ await click('#fill');await p.fill('#pass','wrong');await click('#entry .primary');
+ assert.ok(await p.textContent('#loginError'));
+ for(const code of ['hi','kn','ta','te','es','de','fr','en']){
+   await p.selectOption('#welcomeLanguage',code);
+   assert.equal(await p.getAttribute('html','lang'),code);
+ }
+ async function login(){await click('#fill');await click('#entry .primary');await p.waitForSelector('[data-act=preview]')}
+ await login();
+ for(let i=0;i<8;i++){await click('nav [data-act=p'+i+']');await p.waitForSelector('section h1')}
+ await click('nav [data-act=p0]');
+ await click('#preferences');
+ await p.selectOption('#palette','dark');
+ await click('#larger');
+ await p.selectOption('#language','te');
+ await click('#startMic');
+ await p.waitForFunction(()=>document.getElementById('level').value>0);
+ await shot('settings');
+ await click('#stopMic');
+ await click('#startMic');
+ await p.waitForFunction(()=>document.getElementById('level').value>0);
+ await click('#closePrefs');
+ await p.waitForFunction(()=>document.getElementById('stopMic').disabled);
+ await p.reload();await login();
+ assert.equal(await p.getAttribute('html','lang'),'te');
+ assert.equal(await p.textContent('#resetSize'),'110%');
+ assert.ok(await p.evaluate(()=>document.body.classList.contains('dark')));
+ await click('#preferences');
+ await context.clearPermissions(); await context.grantPermissions(['geolocation'],{origin:url});
+ await click('#startMic');
+ await p.waitForFunction(()=>document.getElementById('micStatus').textContent.includes('denied'));
+ await p.selectOption('#language','en');
+ await click('#resetSize');await p.selectOption('#palette','light');await click('#closePrefs');
+ for(const [scenario,gate] of [['unsafe','Blocked'],['corrected','Approved']]){
+   await click('[data-act='+scenario+']');
+   await click('[data-act=preview]');
+   await click('[data-act=run]');
+   await p.waitForSelector('.tag.'+gate);
+   await shot(scenario);
+   console.log(scenario,gate);
+ }
+ for(const width of [360,768,1024,1366,1440]){
+   await p.setViewportSize({width,height:840});
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),String(width));
+ }
+ await p.setViewportSize({width:360,height:820});
+ await click('#preferences');
+ for(let i=0;i<5;i++)await click('#larger');
+ assert.equal(await p.textContent('#resetSize'),'150%');
+ await click('#closePrefs');
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'150% mobile overflow');
+ await click('#preferences');
+ for(let i=0;i<7;i++)await click('#smaller');
+ assert.equal(await p.textContent('#resetSize'),'80%');
+ await click('#resetSize');await click('#logout');await p.waitForSelector('#welcome[open]');
+ assert.deepEqual(errors,[]);console.log('Browser checks passed');
+ }finally{await browser?.close();server.kill()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -26,14 +26,17 @@ function applyLanguage(code){
   $("loginError").textContent="";
   document.querySelectorAll("section h1").forEach(h=>{
     const active=[...document.querySelectorAll("nav button")].findIndex(b=>b.classList.contains("active"));
-    if(active>=0) h.textContent=labels[active];
+    if(active>=0 && languages.some(([key])=>words(key)[active]===h.textContent)) h.textContent=labels[active];
   });
   document.querySelectorAll(".tag").forEach(node=>{
     const key=statuses.find(s=>node.classList.contains(s));
     if(key) node.textContent=statusText(key);
   });
   for(const [action,i] of Object.entries({preview:26,run:27,unsafe:28,corrected:29,audit:30})){
-    document.querySelectorAll('[data-act="'+action+'"]').forEach(b=>b.textContent=labels[i]);
+    document.querySelectorAll('[data-act="'+action+'"]').forEach(b=>{
+      if(action==="audit" && !b.closest(".guide"))return;
+      b.textContent=(action==="unsafe"?"A · ":action==="corrected"?"B · ":"")+labels[i];
+    });
   }
 }
 function audioControls(){

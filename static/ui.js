@@ -35,7 +35,7 @@ const btn = (label, id, cls = "") =>
   '" data-act="' +
   id +
   '">' +
-  (({preview:translate(26),run:translate(27),unsafe:"A · "+translate(28),corrected:"B · "+translate(29),audit:translate(30)})[id] || label) +
+  (({preview:translate(26),run:translate(27),unsafe:"A · "+translate(28),corrected:"B · "+translate(29),audit:label.startsWith("Review supplied")?translate(30):label})[id] || label) +
   "</button>";
 const tag = (s) => '<span class="tag ' + esc(s) + '">' + esc(statusText(s)) + "</span>";
 const box = (s) => '<div class="card pad stack">' + s + "</div>";
@@ -736,7 +736,7 @@ function overview() {
           '<div><svg width="16" height="11"><circle cx="5" cy="6" r="4" fill="' +
           colors[i] +
           '"/></svg>' +
-          s +
+          statusText(s) +
           "<b>" +
           counts[i] +
           "</b></div>",
