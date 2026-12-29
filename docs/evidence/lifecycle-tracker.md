@@ -11,7 +11,7 @@ Slot | Name | Evidence status
 5 | Pending verification | Internal testing and security · [Linux tests](stage5/tests.txt) · [Windows checks](preview/README.md)
 6 | Pending verification | Internal benchmarking and optimization · [results](stage6/README.md)
 7 | Pending verification | Internal packaging · [Windows release](preview/README.md)
-8 | Pending verification | Internal automation and evidence · [checks](preview/README.md) · [judge walkthrough](../judge/walkthrough.mp4)
+8 | Pending verification | Internal automation and evidence · [live PR](final-review/README.md) · [checks](preview/README.md) · [judge walkthrough](../judge/walkthrough.mp4)
 
 For every slot retain the official reference when available, UTC timestamp, prompt objective, capability and output, [model record](model-selection-log.md), [decision](decision-log.md), changed files, validation commands and actual outcomes, failures, limitations and next action. Link the genuine commit from the following entry. Keep sanitized screenshots if available. Mark verified only after matching workshop guidance and reviewing artifacts.
 

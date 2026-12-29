@@ -10,6 +10,10 @@ Judge preview · Eight local views including the Requirement Evidence Graph, Com
 
 ![Before and after using the same baseline and rules](docs/judge/comparison.png)
 
+[Project summary](docs/judge/submission.md) · [Live pull-request validation](docs/evidence/final-review/README.md) · [Physical device checks](docs/04-product/device-check.md)
+
+The pinned v0.9.0 download predates the additional technical translations in PR 1. Use the latest successful Windows artifact below or build from main for those changes.
+
 ## Portable Windows package
 
 Check [GitHub Releases](https://github.com/saibharaths7385-maker/decision-tree-ai/releases) for a published judge preview. Download the Windows ZIP and checksum directly when available. For temporary builds, open [Verify DecisionTrace](https://github.com/saibharaths7385-maker/decision-tree-ai/actions/workflows/verify.yml), choose a successful main-branch push and download **DecisionTrace-Windows** under Artifacts. GitHub requires sign-in for these downloads. Artifacts expire after seven days. You can also build from source below.
