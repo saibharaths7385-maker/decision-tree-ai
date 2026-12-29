@@ -8,6 +8,19 @@ Judge preview · Eight local views including the Requirement Evidence Graph, Com
 
 ![Synthetic review run](docs/evidence/stage4/overview.png)
 
+## Portable Windows package
+
+Open [Verify DecisionTrace](https://github.com/saibharaths7385-maker/decision-tree-ai/actions/workflows/verify.yml), choose a successful main-branch push and download **DecisionTrace-Windows** under Artifacts. GitHub requires sign-in for these downloads. Artifacts expire after seven days. You can also build from source below.
+
+1. Install a supported Git for Windows with Git on PATH. Python is bundled with the portable app.
+2. Extract the artifact. Check the enclosed ZIP with PowerShell using `Get-FileHash .\DecisionTrace-Windows-AMD64.zip -Algorithm SHA256` and compare it with the adjacent checksum file. This checks file integrity only. The executable is unsigned.
+3. Extract the inner ZIP completely. Keep the **_internal** folder beside **DecisionTrace.exe**. Launch the executable and keep the console open. It starts on loopback and requests the default browser. Use the displayed URL if the browser does not open. Press Ctrl+C to stop.
+4. To use a different port or a trusted local repository, run `.\DecisionTrace.exe --port 8766 "C:\projects\my repo"` in PowerShell. Add `--no-browser` to suppress browser launch.
+
+To build locally, install Python 3.12 with its launcher and Git, then run **build-windows.bat** in a terminal. The first build needs an internet connection. The ZIP appears in **dist** after live checks on a fresh extraction. A Linux build uses `python -m pip install -r requirements-build.txt` and `python tools/build_release.py` in a clean virtual environment. Build on the same operating system as your target.
+
+Pull requests to main run project tests on Windows and Ubuntu with read-only repository access. Only main-branch builds can upload the Windows archive and checksum. These checks test DecisionTrace itself. They do not review external pull requests against your personal requirements.
+
 ## Judge access
 
 Start the server below, then open **http://127.0.0.1:8765**. Use **judge** and **trace** or choose **Fill demo details**, then sign in. This public demo selector is not authentication. Use the separate workspace button for trusted clones passed at launch. Sign out from Settings to reload. Never expose this server to a network.

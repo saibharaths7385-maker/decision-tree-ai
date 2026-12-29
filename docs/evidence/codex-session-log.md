@@ -82,3 +82,13 @@ R05/R09/R11/R13 map to bounded batch and fallback tests. R18/R20 map to dashboar
 2026-12-29 UTC · [Recovered histories, preferences and Chromium checks](accessibility/README.md). Local-only public demo selector. Windows and real audio pending.
 
 2026-12-29 UTC · [Judge comparison validation](review/README.md). Git, shell, Python, Node and headless Chromium. 80 Python tests and 10 comparison tests passed. The browser ran both demo approvals, confirmed five changed rows, rejected same-run comparison, downloaded HTML and Markdown, printed to PDF, confirmed a saved JSON file and detected a one-byte alteration. No physical device test. The comparison uses frozen report data and exposes no additional repository contents.
+
+## Portable build and CI · 2026-12-29 UTC
+
+R09, R11, R12, R17 and R19 · Git, GitHub CLI, Python 3.12, Node, PyInstaller and Playwright. Exact model and effort require manual confirmation. Build scripts e94262f, automation f21dfdf, Windows path correction be8847b.
+
+- [Initial run](https://github.com/saibharaths7385-maker/decision-tree-ai/actions/runs/52592911288) failed on Windows with 38 errors and five failures. Git roots under temporary folders failed strict path comparison. We now reject links and Windows reparse points before canonicalizing path names. Added explicit parent reference and native Windows junction tests.
+- [Passing rerun](https://github.com/saibharaths7385-maker/decision-tree-ai/actions/runs/52593276064) ran python -m unittest -v (Windows 82 passed, Ubuntu 81 passed and native junction test skipped), node tools/test_review.mjs (10 passed) and python tools/check_release.py. Local Chromium checks with synthetic audio also passed. Physical Windows desktop, microphone hardware, browser auto-launch and SmartScreen were not tested.
+- python tools/build_release.py built and checked an extracted executable in a separate directory on Windows and Linux. Each ran two 48-trial synthetic suites without operational errors, blocked the unsafe change with 4 verified, approved the correction with 9 verified, matched JSON reports and rejected approval replay. These are functional checks, not productivity measurements.
+- GitHub confirmed the Windows artifact upload. Cloud storage returned HTTP 403 for a subsequent local download. The Windows runner calculated SHA-256 71d43e5ceef59101f58aac886dad004bbf0e0a742b92387a62d0161bcd3c4452 for that run's inner ZIP only. Later builds can have different checksums.
+- CI reads repository contents and never uploads the evidence directory. Only a main build can upload the two designated Windows outputs. Action revisions were pinned after the runner warned about deprecated action runtimes.
