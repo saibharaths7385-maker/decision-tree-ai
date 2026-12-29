@@ -1,4 +1,4 @@
-import {comparable,comparison,brief,standalone,handoff} from "./review.js";
+import {transitions,comparable,comparison,brief,standalone,handoff,reviewQueue} from "./review.js";
 import {setup, translate, statusText, phrase, tech} from "./preferences.js";
 const $ = (q) => document.querySelector(q),
   area = $("section"),
@@ -223,9 +223,9 @@ function demoInputs() {
     }));
   }
 }
-function guidedBar() {
+function guidedBar(compact=false) {
   if (!guided) return "";
-  return `<div class="guide flex between"><div class="flex"><small>DEMO</small>${btn("A · Unsafe", "unsafe", candidate === commits[1] ? "chosen" : "")}${btn("B · Corrected", "corrected", candidate === commits[0] ? "chosen" : "")}</div>${btn("Review supplied claims →", "audit", "link")}</div>`;
+  return `<div class="guide flex between"><div class="flex"><small>DEMO</small>${btn("A · Unsafe", "unsafe", candidate === commits[1] ? "chosen" : "")}${btn("B · Corrected", "corrected", candidate === commits[0] ? "chosen" : "")}</div>${compact ? "" : btn("Review supplied claims →", "audit", "link")}</div>`;
 }
 function previousIndex(i) {
   return historyRows.findIndex((r,j)=>j>i && comparable(r,historyRows[i]));
@@ -299,39 +299,54 @@ async function draftChecks(){
     "</pre><p>Existing rules and file permissions are preserved. Saving invalidates any pending approval.</p>"+
     btn(phrase(13),"acceptDraft","primary");
 }
-function blockers(){
-  if(!run || run.gate==="Approved")return "";
-  const groups=new Map();
-  for(const [i,r] of run.rows.entries()){
-    if(r.status==="Verified")continue;
-    const failed=r.checks.filter(x=>x.status!=="Verified");
-    for(const x of failed.length?failed:[{reason:"No mapped assertion",next:"Add a check in Requirements."}]){
-      const label=x.reason;
-      if(!groups.has(label))groups.set(label,new Map());
-      groups.get(label).set(i,x.next||"Inspect the evidence graph.");
-    }
-  }
-  return box("<h2>"+phrase(14)+"</h2>"+
-    (run.risks.length?group(btn("Inspect file policy","p5"),esc([...new Set(run.risks.map(x=>x.reason))].join(", "))):"")+
-    [...groups].map(([reason,items])=>'<details><summary>'+esc(reason)+' · '+items.size+'</summary>'+
-      [...items].map(([i,next])=>flex(btn(esc(c.requirements[i].id)+" →","graph"+i),esc(next))).join("")+'</details>').join(""));
+function queueRows(filter="open"){
+  const rows=reviewQueue(run,c.requirements,filter);
+  const policy=filter==="open" ? run.risks.map(risk=>
+    '<button class="issue" data-act="p5"><span class="severity danger">!</span><span><b>'+
+      esc(risk.reason)+'</b><small>'+esc(risk.file)+' · Inspect file policy</small></span><span aria-hidden="true">→</span></button>').join(''):"";
+  return policy + rows.map(({row:r,index:i,priority,contradicted})=>{
+    const req=c.requirements[i];
+    const check=r.checks.find(x=>x.status===r.status);
+    return '<button class="issue" data-act="graph'+i+'"><span class="severity '+(r.status==="Failed"?"danger":"missing")+'">'+
+      (r.status==="Failed"?"×":"?")+'</span><span><b>'+esc(req.title)+'</b><small>'+
+      esc([req.id,priority,r.trend,check?.reason||"No mapped assertion",contradicted?"Contradicted claim":null].filter(Boolean).join(" · "))+
+      '</small></span><span aria-hidden="true">→</span></button>';
+  }).join("") || '<p class="empty-focus">'+(run.gate==="Approved"?"All checks passed. No policy violations.":"No matching findings.")+'</p>';
 }
-function signals() {
-  if (!run)
-    return box(
-      "<h2>Every AI Decision Must Be Accountable.</h2><p>Check supplied claims against Git evidence. Preview the rules, approve a review, then inspect the evidence behind each result.</p>",
-    );
-  const bad = run.rows.findIndex((r) => r.trend === "Regression");
-  const focus =
-    bad >= 0
-      ? bad
-      : Math.max(
-          0,
-          run.rows.findIndex((r) => r.status !== "Verified"),
-        );
-  const fail = count(run, "Failed"),
-    missing = count(run, "Unverified");
-  return `<div class="verdict ${run.gate}">${flex("<div><b>" + (run.gate === "Blocked" ? tech(31) : tech(32)) + "</b><div>" + fail + " failed · " + missing + " unverified · " + run.risks.length + " policy violation(s)" + (run.risks.length ? " · " + run.risks[0].reason : "") + "</div></div>", group(btn(tech(0), "graph" + focus), btn("Claim audit · " + auditCount(names[1]) + " contradicted", "audit")))}</div>`;
+function approvedPanel(){
+  const index=previousIndex(0);
+  const prior=historyRows[index];
+  const gained=prior?transitions(prior,run).flatMap(({change},i)=>change==="Now verified"?[i]:[]):[];
+  const rows=gained.length?gained:run.rows.map((_,i)=>i);
+  return '<div class="card focus-panel">'+
+    flex('<h2>'+tech(32)+'</h2>',btn(tech(1),"audit","link"))+
+    (prior?'<div class="delta">'+short(prior.candidate)+' → '+short(run.candidate)+
+      '<p>'+gained.length+' '+tech(56)+' · '+prior.risks.length+' → '+run.risks.length+' policy findings</p></div>':"")+
+    '<div id="queueRows">'+rows.map(i=>{
+      const req=c.requirements[i];
+      return '<button class="issue" data-act="graph'+i+'"><span class="severity success">✓</span>'+
+        '<span><b>'+esc(req.title)+'</b><small>'+esc(req.id)+' · '+
+        (gained.length?esc(statusText(prior.rows[i].status))+" → ":"")+esc(statusText(run.rows[i].status))+
+        '</small></span><span aria-hidden="true">→</span></button>';
+    }).join("")+'</div><div class="flex report-tools">'+
+    btn(phrase(16),"brief0","primary")+(prior?btn(phrase(15),"pair"+index):"")+'</div></div>';
+}
+function focusPanel(){
+  if(run.gate==="Approved")return approvedPanel();
+  const filters=[["open",tech(47)],["regressions",tech(48)],["gaps",statusText("Unverified")],["claims",tech(49)]];
+  return '<div class="card focus-panel"><div class="flex between"><h2>'+tech(2)+'</h2>'+
+    btn(tech(1)+" →","audit","link")+'</div>'+
+    '<div class="queue-tabs" role="group" aria-label="Filter findings">'+
+    filters.map(([id,label])=>'<button data-queue="'+id+'" aria-pressed="'+(id==="open")+'">'+label+
+      ' <b>'+(reviewQueue(run,c.requirements,id).length+(id==="open"?run.risks.length:0))+'</b></button>').join("")+
+    '</div><div id="queueRows" aria-live="polite">'+queueRows()+'</div></div>';
+}
+function launchPanel(){
+  return '<div class="launch-panel card"><div class="launch-intro"><small>LOCAL REVIEW</small>'+
+    '<h2>'+tech(27)+'</h2><p>Check the selected commits against your requirements. Preview the rules before authorizing a read.</p>'+
+    group(btn("Explore changes","p1"),btn("Configure requirements","p2"))+'</div>'+
+    '<div class="snapshot">'+[[tech(50),changes.length,"p1"],[translate(2),c.requirements.length,"p2"],[tech(51),c.checks.length,"p4"]].map(([name,n,key])=>
+      '<button data-act="'+key+'"><strong>'+n+'</strong>'+name+' <span aria-hidden="true">→</span></button>').join("")+'</div></div>';
 }
 function graph(i) {
   graphIndex = i;
@@ -752,21 +767,7 @@ function table() {
   );
 }
 function overview() {
-  if (!run)
-    return (
-      box(
-        "<h2>Review committed changes</h2><p>" +
-          changes.length +
-          " changed files · " +
-          c.requirements.length +
-          " requirements · " +
-          c.checks.length +
-          ' assertions</p><p>Choose a revision pair, review the contract and approve the checks. Results will appear here.</p><div class="flex">' +
-          btn("Explore changes", "p1") +
-          btn("Configure requirements", "p2") +
-          "</div>",
-      ) + files()
-    );
+  if (!run) return launchPanel()+files();
   const colors = ["#11ad89", "#ec5c72", "#eda830"];
   const counts = statuses.map(
     (s) => run.rows.filter((r) => r.status === s).length,
@@ -791,21 +792,23 @@ function overview() {
   const summary =
     '<div class="card pad">' +
     flex("<h2>"+tech(4)+"</h2>", tag(run.gate)) +
+    '<p class="outcome">'+(run.gate==="Blocked"?tech(31):tech(32))+'</p>'+
+
     '<div class="split"><div class="ring"><svg viewBox="0 0 120 120">' +
     ring +
     "</svg><div><strong>" +
     Math.round((100 * counts[0]) / run.rows.length) +
-    '%</strong><br><small>Verified</small></div></div><div class="legend">' +
+    '%</strong><br><small>'+statusText('Verified')+'</small></div></div><div class="legend">' +
     statuses
       .map(
         (s, i) =>
-          '<div><svg width="16" height="11"><circle cx="5" cy="6" r="4" fill="' +
+          '<button data-filter-outcome="'+s+'"><svg width="16" height="11"><circle cx="5" cy="6" r="4" fill="' +
           colors[i] +
           '"/></svg>' +
           statusText(s) +
           "<b>" +
           counts[i] +
-          "</b></div>",
+          "</b></button>",
       )
       .join("") +
     "</div></div></div>";
@@ -813,15 +816,16 @@ function overview() {
     '<div class="card pad">' +
     flex("<h2>"+tech(5)+"</h2>", btn("Inspect risks →", "p5", "link")) +
     [
-      ["Changed files", changes.length],
-      ["Regressions", run.rows.filter((x) => x.trend === "Regression").length],
-      ["Policy violations", run.risks.length],
-      ["Verification time", run.elapsedMs + " ms"],
+      [tech(50), changes.length],
+      [tech(48), run.rows.filter((x) => x.trend === "Regression").length],
+      [tech(52), run.risks.length],
+      [tech(53), run.elapsedMs + " ms"],
     ]
       .map(([k, v]) => '<div class="riskline">' + k + "<b>" + v + "</b></div>")
       .join("") +
     "</div>";
-  return '<div class="grid">' + summary + risks + "</div>" + table();
+  return '<div class="review-grid"><div class="score-stack">'+summary+risks+'</div>'+focusPanel()+'</div>'+table();
+
 }
 const files = filePanel;
 function explorer() {
@@ -1103,7 +1107,7 @@ function render(n = page) {
         : "",
     ) +
     [
-      () => guidedBar() + coach() + signals() + blockers() + overview() + historyBlock(),
+      () => '<div class="tour-strip">'+guidedBar(!run&&candidate===commits[1])+coach()+'</div>'+overview()+historyBlock(),
       explorer,
       () =>
         requirements() +
@@ -1115,6 +1119,21 @@ function render(n = page) {
       evidence,
     ][n]();
   filters();
+  for(const button of area.querySelectorAll("[data-queue]")){
+    button.onclick=()=>{
+      for(const tab of area.querySelectorAll("[data-queue]")) tab.setAttribute("aria-pressed",String(tab===button));
+      $("#queueRows").innerHTML=queueRows(button.dataset.queue);
+    };
+  }
+  for(const button of area.querySelectorAll("[data-filter-outcome]")){
+    button.onclick=()=>{
+      $("#search").value="";
+      $("#filter").value=button.dataset.filterOutcome;
+      $("#filter").onchange();
+      $("#filter").focus();
+      $("#filter").scrollIntoView({block:"center"});
+    };
+  }
   if ($("#filter"))
     $("#filter").onchange = $("#search").oninput = () => {
       let shown = 0;
@@ -1482,4 +1501,56 @@ document.addEventListener("keydown",e=>{
     e.target.closest("input,textarea,select,[contenteditable]"))return;
   e.preventDefault();
   document.querySelectorAll("nav button")[Number(e.key)-1].click();
+});
+
+// Search local view names and the active contract only. No execution actions.
+const launcher = $("#launcher");
+const findText = $("#findText");
+function findMatches(){
+  const query = findText.value.trim().toLocaleLowerCase();
+  const entries = pages.map((name,i)=>({
+    title:translate(i), keyword:name, hint:"Alt + "+(i+1), key:"p"+i
+  })).concat(c.requirements.map((req,i)=>({
+    title:req.title, keyword:req.id, hint:req.id+(run?" · "+statusText(run.rows[i].status):""),
+    key:(run?"graph":"edit")+i
+  })));
+  const results=entries.filter(x=>(x.title+" "+x.keyword).toLocaleLowerCase().includes(query));
+  $("#findRows").innerHTML=results.map(x=>btn("<span>"+esc(x.title)+"</span><small>"+esc(x.hint)+"</small>",x.key)).join("");
+  $("#findCount").textContent=results.length?results.length+" matches · ↑ ↓ to move · Enter to open":"No matches. Try another title or ID.";
+}
+function openFind(){
+  if (busy || !c || $("dialog[open]") || !document.body.classList.contains("entered")) return;
+  findText.value="";
+  findMatches();
+  launcher.showModal();
+  findText.focus();
+}
+$("#find").onclick=openFind;
+$("#closeFind").onclick=()=>launcher.close();
+findText.oninput=findMatches;
+launcher.addEventListener("click",e=>{
+  if(e.target.closest("[data-act]")) launcher.close();
+});
+launcher.addEventListener("close",()=>{
+  $("#findRows").replaceChildren();
+  findText.value="";
+});
+launcher.onkeydown=e=>{
+  const choices=[...$("#findRows").querySelectorAll("button")];
+  if(!choices.length)return;
+  if(e.key==="Enter"&&e.target===findText && !e.isComposing){
+    e.preventDefault();
+    choices[0].click();
+  }else if(e.key==="ArrowUp"||e.key==="ArrowDown"){
+    e.preventDefault();
+    const index=choices.indexOf(document.activeElement);
+    const target=index<0?(e.key==="ArrowUp"?choices.length-1:0):index+(e.key==="ArrowUp"?-1:1);
+    (choices[target]||findText).focus();
+  }
+};
+document.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"&&!e.altKey&&!e.isComposing){
+    e.preventDefault();
+    if(launcher.open)launcher.close();else openFind();
+  }
 });

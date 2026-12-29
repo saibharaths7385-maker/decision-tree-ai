@@ -27,16 +27,32 @@
     </aside>
     <main>
       <header>
-        <button id="menu" aria-label="Toggle navigation">☰</button>
+        <button id="menu" aria-label="Toggle navigation"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
         <div id="context"></div>
-        <button id="preferences" aria-label="Settings">⚙</button>
-        <button id="theme" aria-label="Toggle theme">◐</button>
+        <button id="find" aria-label="Find view or requirement" aria-keyshortcuts="Control+k Meta+k"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><span data-tech="54">Find</span><kbd>Ctrl K</kbd></button>
+        <button id="preferences" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
+        <button id="theme" aria-label="Toggle theme"><svg viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg></button>
       </header>
       <div id="notice" role="status"></div>
       <section></section>
     </main>
+    <dialog id="launcher" aria-labelledby="findTitle">
+      <div class="flex between"><h2 id="findTitle" data-tech="55">Quick navigation</h2><button id="closeFind" aria-label="Close search">Esc</button></div>
+      <input type="search" id="findText" autocomplete="off" aria-label="Search views and requirements" placeholder="Section, requirement ID or title">
+      <div id="findRows"></div><small id="findCount" role="status"></small>
+    </dialog>
     <dialog id="welcome" aria-labelledby="welcomeTitle">
-      <img src="/static/icon.svg" width="42" alt="">
+      <div class="entry-art">
+        <div class="entry-logo"><img src="/static/icon.svg" width="42" alt=""> DecisionTrace AI</div>
+        <svg viewBox="0 0 320 162" aria-hidden="true" fill="none" stroke="#ada4ff" stroke-width="2">
+          <path d="M32 82H290M90 82C140 82 112 29 161 29H221C272 29 243 82 290 82M90 82C140 82 112 135 161 135H213"/>
+          <g fill="#262451"><circle cx="32" cy="82" r="8"/><circle cx="90" cy="82" r="8"/><circle cx="161" cy="29" r="8"/><circle cx="221" cy="29" r="8"/><circle cx="161" cy="135" r="8"/></g>
+          <circle cx="213" cy="135" r="13" fill="#422538" stroke="#ff8d9b"/><path d="m209 131 8 8m0-8-8 8" stroke="#ff8d9b"/>
+          <circle cx="290" cy="82" r="18" fill="#17464d" stroke="#79eed2"/><path d="m282 82 6 6 10-12" stroke="#79eed2"/>
+        </svg>
+        <div><h2>Every AI decision must be accountable.</h2><p>Follow a change from the original requirement to the evidence behind the result.</p></div>
+      </div>
+      <div class="entry-body">
       <h1 id="welcomeTitle">DecisionTrace AI</h1>
       <p data-t="18"></p>
       <label><span data-t="8"></span><select class="locale" id="welcomeLanguage"></select></label>
@@ -49,6 +65,7 @@
         <button type="button" id="fill" data-t="24"></button>
       </form>
       <button id="owner" {% if not owner %}hidden{% endif %}>Open launcher-approved workspace</button>
+      </div>
     </dialog>
     <dialog id="settings" aria-labelledby="settingsTitle">
       <div class="flex between"><h2 id="settingsTitle" data-t="9"></h2><button id="closePrefs" aria-label="Close">×</button></div>

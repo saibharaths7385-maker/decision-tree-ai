@@ -73,6 +73,16 @@ export const technical = [
   ["Local level test only · no recording or upload · stops after 30 seconds", "स्थानीय जाँच · रिकॉर्ड या अपलोड नहीं · 30 सेकंड बाद बंद", "స్థానిక పరీక్ష · రికార్డు లేదా అప్‌లోడ్ లేదు · 30 సెకన్లలో ఆగుతుంది", "உள்ளூர் சோதனை · பதிவு அல்லது பதிவேற்றம் இல்லை · 30 வினாடிகளில் நிற்கும்", "ಸ್ಥಳೀಯ ಪರೀಕ್ಷೆ · ರೆಕಾರ್ಡ್ ಅಥವಾ ಅಪ್‌ಲೋಡ್ ಇಲ್ಲ · 30 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ನಿಲ್ಲುತ್ತದೆ", "Prueba local sin grabación ni envío · se detiene en 30 segundos", "Test local sans enregistrement ni envoi · arrêt après 30 secondes", "Lokaler Test ohne Aufnahme oder Upload · Ende nach 30 Sekunden"],
   ["Permission denied. Allow microphone access in browser settings.", "अनुमति नहीं मिली। ब्राउज़र में माइक चालू करें।", "అనుమతి లేదు. బ్రౌజర్‌లో మైక్ అనుమతించండి.", "அனுமதி இல்லை. உலாவியில் மைக்கை அனுமதிக்கவும்.", "ಅನುಮತಿ ಇಲ್ಲ. ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮೈಕ್ ಅನುಮತಿಸಿ.", "Permiso denegado. Habilita el micrófono en el navegador.", "Accès refusé. Autorisez le micro dans le navigateur.", "Zugriff verweigert. Mikrofon im Browser zulassen."],
   ["Listening locally · speak to check the level", "स्थानीय जाँच · स्तर देखने के लिए बोलें", "స్థానిక పరీక్ష · స్థాయి కోసం మాట్లాడండి", "உள்ளூர் சோதனை · அளவை அறிய பேசுங்கள்", "ಸ್ಥಳೀಯ ಪರೀಕ್ಷೆ · ಮಟ್ಟ ನೋಡಲು ಮಾತನಾಡಿ", "Prueba local · habla para ver el nivel", "Test local · parlez pour vérifier le niveau", "Lokaler Test · zum Prüfen sprechen"],
+  ["All findings", "सभी निष्कर्ष", "అన్ని ఫలితాలు", "அனைத்து முடிவுகள்", "ಎಲ್ಲಾ ಫಲಿತಾಂಶಗಳು", "Todos", "Tous", "Alle"],
+  ["Regressions", "प्रतिगमन", "తిరోగమనాలు", "பின்னடைவுகள்", "ಹಿನ್ನಡೆಗಳು", "Regresiones", "Régressions", "Regressionen"],
+  ["Contradicted", "खंडित दावे", "విరుద్ధమైనవి", "முரண்பாடுகள்", "ವಿರೋಧಾಭಾಸಗಳು", "Contradichas", "Contredites", "Widerlegt"],
+  ["Changed files", "बदली फ़ाइलें", "మారిన ఫైళ్లు", "மாறிய கோப்புகள்", "ಬದಲಾದ ಕಡತಗಳು", "Archivos cambiados", "Fichiers modifiés", "Geänderte Dateien"],
+  ["Assertions", "जाँचें", "తనిఖీలు", "சோதனைகள்", "ಪರೀಕ್ಷೆಗಳು", "Comprobaciones", "Contrôles", "Prüfungen"],
+  ["Policy violations", "नीति उल्लंघन", "విధాన ఉల్లంఘనలు", "கொள்கை மீறல்கள்", "ನೀತಿ ಉಲ್ಲಂಘನೆಗಳು", "Infracciones", "Infractions", "Regelverstöße"],
+  ["Verification time", "जाँच का समय", "ధృవీకరణ సమయం", "சோதனை நேரம்", "ಪರಿಶೀಲನೆ ಸಮಯ", "Tiempo de verificación", "Durée de vérification", "Prüfzeit"],
+  ["Find", "खोजें", "వెతకండి", "தேடு", "ಹುಡುಕಿ", "Buscar", "Chercher", "Suchen"],
+  ["Quick navigation", "त्वरित नेविगेशन", "త్వరిత నావిగేషన్", "விரைவு வழிசெலுத்தல்", "ತ್ವರಿತ ಸಂಚಾರ", "Navegación rápida", "Navigation rapide", "Schnellnavigation"],
+  ["Newly verified", "अब सत्यापित", "కొత్తగా ధృవీకరించినవి", "புதிதாக சரிபார்த்தவை", "ಹೊಸದಾಗಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ", "Recién verificados", "Nouvellement vérifiés", "Neu bestätigt"],
 ];
 export function term(index,code){
   return technical[index][["en","hi","te","ta","kn","es","fr","de"].indexOf(code)] || technical[index][0];

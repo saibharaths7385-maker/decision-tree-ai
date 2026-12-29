@@ -28,6 +28,11 @@ const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
  }
  async function login(){await click('#fill');await click('#entry .primary');await p.waitForSelector('[data-act=preview]')}
  await login();
+ await shot("home");
+ await p.keyboard.press('Control+k');
+ await p.fill("#findText","requirements");
+ await p.keyboard.press("Enter");
+ await p.waitForSelector("#allow");
  for(let i=0;i<8;i++){await click('nav [data-act=p'+i+']');await p.waitForSelector('section h1')}
  await click('nav [data-act=p0]');
  await click('#preferences');
@@ -62,6 +67,31 @@ const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
    await click('[data-act=run]');
    await p.waitForSelector('.tag.'+gate);
    await shot(scenario);
+   if(scenario==='corrected'){
+     assert.equal(await p.locator('.severity.success').count(),5);
+     assert.ok((await p.textContent('.delta')).includes('5 Newly verified'));
+   }
+   if(scenario==='unsafe'){
+     await click('[data-queue=claims]');
+     assert.equal(await p.locator('.issue').count(),2);
+     await click('[data-queue=gaps]');
+     assert.equal(await p.locator('.issue').count(),2);
+     await click('[data-filter-outcome=Failed]');
+     assert.equal(await p.locator('details[data-state]:visible').count(),3);
+     await p.keyboard.press('Control+k');
+     await p.fill('#findText','REQ-02');
+     await p.keyboard.press('Enter');
+     await p.waitForSelector('#pick');
+     assert.equal(await p.locator('#pick').evaluate(el=>el.selectedIndex),1);
+     await click('nav [data-act=p0]');
+     await click('#theme');
+     await shot('night');
+     await p.setViewportSize({width:360,height:810});
+     await shot('mobile');
+     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+     await p.setViewportSize({width:1280,height:720});
+     await click('#theme');
+   }
    console.log(scenario,gate);
  }
  await click('[data-act^=tourpair]');

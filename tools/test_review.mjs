@@ -53,3 +53,21 @@ test("technical labels cover every supported locale without empty cells",()=>{
   assert.equal(term(27,'es'),'Revisar antes de ejecutar');
   assert.equal(term(27,'en'),'Review before execution');
 });
+
+import {reviewQueue} from "../static/review.js";
+test("findings prioritize regressions and preserve the report",()=>{
+ const rows=[
+   {status:"Verified"},
+   {status:"Unverified"},
+   {status:"Failed",trend:"Regression"},
+   {status:"Failed",audit:{result:"Contradicted claim"}}
+ ];
+ const requirements=["Normal","Low","Low","High"].map(priority=>({priority}));
+ const before=JSON.stringify(rows);
+ const indices=filter=>reviewQueue({rows},requirements,filter).map(x=>x.index);
+ assert.deepEqual(indices("open"),[2,3,1]);
+ assert.deepEqual(indices("claims"),[3]);
+ assert.deepEqual(indices("regressions"),[2]);
+ assert.deepEqual(indices("gaps"),[1]);
+ assert.equal(JSON.stringify(rows),before);
+});
