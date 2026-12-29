@@ -74,7 +74,7 @@ def archived(folder):
         print(folder.name, arm, "validated", len(rows), "rows")
 
 
-def live():
+def live(binary=None):
     with tempfile.TemporaryDirectory(prefix="DecisionTrace smoke ") as tmp:
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
@@ -82,12 +82,17 @@ def live():
         url = f"http://127.0.0.1:{port}"
         opener = build_opener(ProxyHandler({}))
         proc = subprocess.Popen(
-            [sys.executable, "app.py", "--port", str(port)],
-            cwd=ROOT,
+            (
+                [str(binary), "--no-browser"]
+                if binary
+                else [sys.executable, str(ROOT / "app.py")]
+            )
+            + ["--port", str(port)],
+            cwd=tmp,
             env=dict(os.environ, LOCALAPPDATA=tmp),
         )
         try:
-            for _ in range(100):
+            for _ in range(300):
                 check(proc.poll() is None, "server stopped")
                 try:
                     with opener.open(url, timeout=3) as r:
@@ -98,6 +103,20 @@ def live():
             else:
                 raise RuntimeError("startup timeout")
             token = re.search('name="launch" content="([^"]+)', html)[1]
+
+            for asset in (
+                "ui.js",
+                "languages.js",
+                "preferences.js",
+                "review.js",
+                "style.css",
+                "icon.svg",
+            ):
+                with opener.open(url + "/static/" + asset, timeout=5) as response:
+                    check(
+                        response.read() == (ROOT / "static" / asset).read_bytes(),
+                        "packaged asset mismatch " + asset,
+                    )
 
             def post(op, **fields):
                 req = Request(
@@ -112,6 +131,15 @@ def live():
                 with opener.open(req, timeout=40) as r:
                     return json.load(r)
 
+            if binary:
+                for suite in ("settings", "release"):
+                    result = post("benchmark", approved=True, suite=suite)
+                    check(
+                        len(result["rows"]) == 48
+                        and not any(row["error"] for row in result["rows"]),
+                        "packaged benchmark failed",
+                    )
+                    print(suite, "48 trials completed")
             info = post("open")
             fixed, bad, base = info["commits"]
             for candidate, gate, passed in (
@@ -173,4 +201,8 @@ if __name__ == "__main__":
             )
         print(count, "checks, six pairs validated")
     if "--archive-only" not in sys.argv:
-        live()
+        live(
+            Path(sys.argv[sys.argv.index("--binary") + 1]).resolve()
+            if "--binary" in sys.argv
+            else None
+        )

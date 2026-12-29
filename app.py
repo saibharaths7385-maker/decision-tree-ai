@@ -4,7 +4,7 @@ from pathlib import Path
 from threading import Lock
 from datetime import datetime, timezone
 from flask import Flask, request, render_template, Response
-from waitress import serve
+from waitress import create_server
 from contract import require, validate, parse, events, digest, Invalid
 from repository import Repository, MB
 from engine import evaluate, policy, V, lookup
@@ -141,7 +141,9 @@ def create(roots, dbfile, port=8765, guided=False):
 
     @app.get("/")
     def index():
-        return render_template("index.html", token=token, owner=any(k != "demo" for k in roots))
+        return render_template(
+            "index.html", token=token, owner=any(k != "demo" for k in roots)
+        )
 
     @app.post("/api/v1/<op>")
     def api(op):
@@ -500,6 +502,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("folders", nargs="*")
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535:
         parser.error("Choose a port from 1024 to 65535")
@@ -521,11 +524,23 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir=data) as tmp:
         roots["demo"] = Path(tmp)
         demo.fixture(roots["demo"], guided=True)
-        print(f"Open http://127.0.0.1:{args.port}", flush=True)
-        serve(
+        server = create_server(
             create(roots, dbfile, args.port, guided=True),
             host="127.0.0.1",
             port=args.port,
             max_request_body_size=MB,
             expose_tracebacks=False,
         )
+
+        url = f"http://127.0.0.1:{args.port}"
+        print("Open", url, flush=True)
+        import sys
+
+        if getattr(sys, "frozen", False) and not args.no_browser:
+            import webbrowser
+
+            try:
+                webbrowser.open(url)
+            except (OSError, webbrowser.Error):
+                print("Open the local address above in your browser.")
+        server.run()
