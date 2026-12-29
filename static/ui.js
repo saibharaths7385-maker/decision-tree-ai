@@ -1,5 +1,5 @@
 import {comparable,comparison,brief,standalone,handoff} from "./review.js";
-import {setup, translate, statusText, phrase} from "./preferences.js";
+import {setup, translate, statusText, phrase, tech} from "./preferences.js";
 const $ = (q) => document.querySelector(q),
   area = $("section"),
   notice = $("#notice");
@@ -260,7 +260,7 @@ let printing;
 function showBrief(i){
   const current=historyRows[i],prior=historyRows[$("#older")?.dataset.pair];
   printing={current,prior};
-  area.innerHTML=flex(btn("Evidence pack","p7"),group(btn("Print / Save PDF","printNow","primary"),btn("Offline HTML","standalone"),btn("PR checklist","handoff")))+brief(current,prior);
+  area.innerHTML=flex(btn("Evidence pack","p7"),group(btn(tech(35),"printNow","primary"),btn("Offline HTML","standalone"),btn("PR checklist","handoff")))+brief(current,prior);
   scrollTo(0,0);
 }
 
@@ -331,7 +331,7 @@ function signals() {
         );
   const fail = count(run, "Failed"),
     missing = count(run, "Unverified");
-  return `<div class="verdict ${run.gate}">${flex("<div><b>" + (run.gate === "Blocked" ? "Approval blocked" : "All required checks passed") + "</b><div>" + fail + " failed · " + missing + " unverified · " + run.risks.length + " policy violation(s)" + (run.risks.length ? " · " + run.risks[0].reason : "") + "</div></div>", group(btn("Evidence graph", "graph" + focus), btn("Claim audit · " + auditCount(names[1]) + " contradicted", "audit")))}</div>`;
+  return `<div class="verdict ${run.gate}">${flex("<div><b>" + (run.gate === "Blocked" ? tech(31) : tech(32)) + "</b><div>" + fail + " failed · " + missing + " unverified · " + run.risks.length + " policy violation(s)" + (run.risks.length ? " · " + run.risks[0].reason : "") + "</div></div>", group(btn(tech(0), "graph" + focus), btn("Claim audit · " + auditCount(names[1]) + " contradicted", "audit")))}</div>`;
 }
 function graph(i) {
   graphIndex = i;
@@ -375,7 +375,7 @@ function graph(i) {
         group(
           btn("View actions", "p3"),
           btn("Inspect risks", "p5"),
-          btn("Claim audit", "audit"),
+          btn(tech(1), "audit"),
         ) +
         (content ||
           "<p>Unverified · No mapped assertions. Add a check in Requirements.</p>"),
@@ -390,7 +390,7 @@ function auditView() {
       flex(
         "<h2>" + claims.length + " supplied · " + esc(claimSource) + "</h2>",
         group(
-          btn("Import claims", "claims"),
+          btn(tech(24), "claims"),
           btn("Preview verification", "preview", "primary"),
         ),
       ) +
@@ -506,9 +506,9 @@ function observations() {
           (demoEvents ? "Synthetic fixture" : "Imported") +
           "</h2>",
         group(
-          btn("Import events", "events"),
-          btn("Clear events", "forget"),
-          btn("Claim audit", "audit", "primary"),
+          btn(tech(25), "events"),
+          btn(tech(26), "forget"),
+          btn(tech(1), "audit", "primary"),
         ),
       ) +
         "<p>Advisory only. Search by ID, requirement, revision, date or action.</p>" +
@@ -585,7 +585,7 @@ function riskPanel() {
   return (
     box(
       flex(
-        "<h2>Review findings</h2>",
+        "<h2>"+tech(2)+"</h2>",
         group(
           searchBar("Search findings"),
           '<select aria-label="Severity" id="category">' +
@@ -633,14 +633,14 @@ function laboratory() {
           .map(
             (s) =>
               `<article class="card pad"><h2>${s.arm}</h2><strong>${pct(s.accuracy)}</strong> accuracy<progress aria-label="Accuracy" max="100" value="${s.accuracy}"></progress>${[
-                ["False approvals", pct(s.falseApproval)],
-                ["False blocks", pct(s.falseBlock)],
-                ["Precision", pct(s.precision)],
-                ["Recall", pct(s.recall)],
-                ["Median", s.medianMs + " ms"],
+                [tech(36), pct(s.falseApproval)],
+                [tech(37), pct(s.falseBlock)],
+                [tech(38), pct(s.precision)],
+                [tech(39), pct(s.recall)],
+                [tech(40), s.medianMs + " ms"],
                 ["Peak RSS", mem(s.peakBytes)],
                 ["Disagreements", s.disagreements],
-                ["Errors", s.errors],
+                [tech(41), s.errors],
               ]
                 .map(([k, v]) => flex(k, "<b>" + v + "</b>"))
                 .join("")}</article>`,
@@ -692,7 +692,7 @@ function laboratory() {
 
 function table() {
   const top = flex(
-    "<h2>Requirement results</h2>",
+    "<h2>"+tech(3)+"</h2>",
     '<div class="flex"><input type="search" id="search" placeholder="Search results" aria-label="Search results"><select id="filter" aria-label="Filter status">' +
       opts(["All statuses", ...statuses]) +
       "</select></div>",
@@ -700,7 +700,7 @@ function table() {
   return (
     '<div class="card"><div class="pad">' +
     top +
-    '</div><summary class="head"><span>ID</span><span>Requirement</span><span>Candidate</span><span>Change</span></summary>' +
+    '</div><summary class="head"><span>ID</span><span>Requirement</span><span>'+tech(9)+'</span><span>Change</span></summary>' +
     run.rows
       .map((r, i) => {
         const req = c.requirements[i];
@@ -743,7 +743,7 @@ function table() {
                 "</div>",
             )
             .join("") || r.reason) +
-          btn("Evidence graph", "graph" + i) +
+          btn(tech(0), "graph" + i) +
           "</div></details>"
         );
       })
@@ -790,7 +790,7 @@ function overview() {
     .join("");
   const summary =
     '<div class="card pad">' +
-    flex("<h2>Verification coverage</h2>", tag(run.gate)) +
+    flex("<h2>"+tech(4)+"</h2>", tag(run.gate)) +
     '<div class="split"><div class="ring"><svg viewBox="0 0 120 120">' +
     ring +
     "</svg><div><strong>" +
@@ -811,7 +811,7 @@ function overview() {
     "</div></div></div>";
   const risks =
     '<div class="card pad">' +
-    flex("<h2>Review signals</h2>", btn("Inspect risks →", "p5", "link")) +
+    flex("<h2>"+tech(5)+"</h2>", btn("Inspect risks →", "p5", "link")) +
     [
       ["Changed files", changes.length],
       ["Regressions", run.rows.filter((x) => x.trend === "Regression").length],
@@ -827,14 +827,14 @@ const files = filePanel;
 function explorer() {
   return (
     box(
-      '<h2>Choose revisions</h2><p>Start with python app.py "path to repository" to add a local root. Only committed files are evaluated.</p><label>Repository<select id="root">' +
+      '<h2>'+tech(6)+'</h2><p>Start with python app.py "path to repository" to add a local root. Only committed files are evaluated.</p><label>Repository<select id="root">' +
         opts(roots, repo) +
         '</select></label><div class="fields">' +
         ["Baseline", "Candidate"]
           .map(
             (s, i) =>
               "<label>" +
-              s +
+              tech(8+i) +
               '<select class="mono" id="rev' +
               i +
               '">' +
@@ -843,7 +843,7 @@ function explorer() {
           )
           .join("") +
         "</div>" +
-        btn("Compare revisions", "compare", "primary"),
+        btn(tech(7), "compare", "primary"),
     ) + files()
   );
 }
@@ -853,16 +853,16 @@ function requirements() {
       flex(
         "<h2>" + esc(c.id) + " · v" + c.revision + "</h2>",
         '<div class="flex">' +
-          btn("Import JSON", "import") +
-          btn("Export contract", "export") +
-          btn("+ Requirement", "edit-1", "primary") +
+          btn(tech(16), "import") +
+          btn(tech(17), "export") +
+          btn(tech(18), "edit-1", "primary") +
           "</div>",
       ) +
         '<p>One path per line. End directory prefixes with /. Empty allow list blocks all changes.</p><div class="fields">' +
-        text("Allowed paths", "allow", c.allow.join("\n")) +
-        text("Prohibited paths", "deny", c.deny.join("\n")) +
+        text(tech(10), "allow", c.allow.join("\n")) +
+        text(tech(11), "deny", c.deny.join("\n")) +
         "</div>" +
-        btn("Save policy", "policy"),
+        btn(tech(12), "policy"),
     ) +
     '<div class="card">' +
     c.requirements
@@ -878,8 +878,8 @@ function requirements() {
             esc(r.priority || "Normal") +
             "</p></div>",
           '<div class="flex">' +
-            btn("Edit", "edit" + i) +
-            btn("Delete", "del" + i) +
+            btn(tech(13), "edit" + i) +
+            btn(tech(14), "del" + i) +
             "</div>",
         ),
       )
@@ -908,7 +908,7 @@ function edit(i) {
         '<label>Priority<select id="priority">' +
         opts(["High", "Normal", "Low"], r.priority || "Normal") +
         "</select></label>" +
-        '<h2>Assertion group</h2><div id="group"></div><details><summary class="contract">Advanced JSON</summary>' +
+        '<h2>'+tech(20)+'</h2><div id="group"></div><details><summary class="contract">Advanced JSON</summary>' +
         text(
           "JSON array",
           "rules",
@@ -918,7 +918,7 @@ function edit(i) {
             2,
           ),
         ) +
-        '</details><h2>Add an assertion</h2><label>Type<select id="kind">' +
+        '</details><h2>'+tech(21)+'</h2><label>Type<select id="kind">' +
         types
           .map(
             (t, i) =>
@@ -939,10 +939,10 @@ function edit(i) {
           )
           .join("") +
         '</select></label><div id="params"></div>' +
-        btn("Append to group", "append") +
+        btn(tech(22), "append") +
         '<p>Append each check before saving. An empty group stays Unverified.</p><div class="flex">' +
-        btn("Save requirement", "store" + i, "primary") +
-        btn("Cancel", "p2") +
+        btn(tech(19), "store" + i, "primary") +
+        btn(tech(15), "p2") +
         "</div>",
     );
   $("#kind").onchange = params;
@@ -960,7 +960,7 @@ function showRules() {
           "<code>" +
             esc([a.id, a.type, a.path, a.pointer].join(" ")) +
             "</code>",
-          btn("Remove", "removeRule" + i),
+          btn(tech(23), "removeRule" + i),
         ),
       )
       .join("") || tag("Unmapped");
@@ -987,7 +987,7 @@ const trace = observations;
 function studio() {
   return (
     box(
-      "<h2>Review before execution</h2><p>" +
+      "<h2>"+tech(27)+"</h2><p>" +
         c.checks.length +
         " assertions · " +
         changes.filter((x) => x.risk).length +
@@ -995,15 +995,15 @@ function studio() {
         log.length +
         " advisory events</p><code>" +
         hash +
-        "</code><p>Read committed objects only. Approval expires in five minutes.</p>" +
+        "</code><p>"+tech(28)+"</p>" +
         (preview
           ? btn("Approve & run", "run", "primary")
           : btn("Preview verification", "preview", "primary")) +
-        '<details><summary class="contract">Full verification contract</summary><pre>' +
+        '<details><summary class="contract">'+tech(30)+'</summary><pre>' +
         esc(JSON.stringify(c, null, 2)) +
         "</pre></details>",
     ) +
-    '<div class="card"><h2 class="pad">Planned checks</h2>' +
+    '<div class="card"><h2 class="pad">'+tech(29)+'</h2>' +
     c.requirements
       .map((r) =>
         row(
@@ -1030,7 +1030,7 @@ function evidence() {
   return (
     box(
       (historyRows.length>1 ? btn(phrase(15),"side","primary") : "") + btn("Benchmark exports", "p6", "link") +
-        "<h2>Completed reviews</h2><p>Application evidence only. Development logs live in docs/evidence. Most recent ten runs. Exports use aliases and omit file contents, paths and free text.</p>",
+        "<h2>"+tech(33)+"</h2><p>Application evidence only. Development logs live in docs/evidence. Most recent ten runs. Exports use aliases and omit file contents, paths and free text.</p>",
     ) +
     historyRows
       .map((r, i) =>
@@ -1038,7 +1038,7 @@ function evidence() {
           flex(
             "<b>" + esc(r.utc) + " · " + r.gate + "</b>",
             '<div class="flex">' +
-              btn(phrase(16), "brief" + i) + btn("Check JSON", "match" + i) + btn("JSON", "json" + i) +
+              btn(phrase(16), "brief" + i) + btn(tech(34), "match" + i) + btn("JSON", "json" + i) +
               btn("Markdown", "md" + i) +
               btn("ZIP", "zip" + i) +
               "</div>",

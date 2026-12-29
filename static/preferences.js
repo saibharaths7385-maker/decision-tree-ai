@@ -1,8 +1,9 @@
-import { languages, words, guideWords } from "./languages.js";
+import { languages, words, guideWords, term } from "./languages.js";
 const $ = id => document.getElementById(id);
 let locale = localStorage.getItem("language") || "en";
 if (!languages.some(([key])=>key===locale)) locale="en";
 let labels=words(locale);
+export const tech=i=>'<span data-tech="'+i+'">'+term(i,locale)+'</span>';
 export const phrase=i=>'<span data-phrase="'+i+'">'+guideWords(locale)[i]+'</span>';
 export const translate = i => labels[i];
 const statuses=words("en").slice(31,36);
@@ -25,6 +26,7 @@ function applyLanguage(code){
   $("preferences").setAttribute("aria-label",labels[9]);
   $("theme").setAttribute("aria-label",labels[10]);
   document.querySelectorAll("[data-phrase]").forEach(el=>el.textContent=guideWords(code)[Number(el.dataset.phrase)]);
+  document.querySelectorAll("[data-tech]").forEach(el=>el.textContent=term(Number(el.dataset.tech),code));
   $("loginError").textContent="";
   document.querySelectorAll("section h1").forEach(h=>{
     const active=[...document.querySelectorAll("nav button")].findIndex(b=>b.classList.contains("active"));
@@ -84,7 +86,7 @@ function audioControls(){
         frame=requestAnimationFrame(draw);
       }
       draw();
-      status.textContent="Listening locally · speak to check the level";
+      status.textContent=term(46,locale);
       const devices=await navigator.mediaDevices.enumerateDevices();
       if(id!==generation)return;
       select.replaceChildren(new Option("Default",""));
@@ -92,11 +94,12 @@ function audioControls(){
         select.add(new Option(d.label||"Input "+select.length,d.deviceId));
       select.value=device;
     }catch(error){
-      if(id===generation)stop(error.name==="NotAllowedError"?"Permission denied. Allow microphone access in browser settings.":"Input unavailable. Check the microphone and try again.");
+      if(id===generation)stop(error.name==="NotAllowedError"?term(45,locale):"Input unavailable. Check the microphone and try again.");
     }
   }
   $("startMic").onclick=start;
   $("stopMic").onclick=()=>stop();
+  $("language").addEventListener("change",()=>stop());
   select.onchange=()=>{if(stream)start()};
   $("settings").onclose=()=>stop();
   window.addEventListener("pagehide",()=>stop());
@@ -180,6 +183,7 @@ function voiceNavigation(){
   const cancel=()=>{stop();note.textContent=""};
   $("cancelVoice").onclick=cancel;
   $("settings").addEventListener("close",cancel);
+  window.addEventListener("pagehide",cancel);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)cancel()});
   $("language").addEventListener("change",cancel);
   $("startMic").addEventListener("click",cancel);

@@ -42,3 +42,14 @@ for(const [key,name] of languages){
     }
   });
 }
+
+import {term,technical} from '../static/languages.js';
+test("technical labels cover every supported locale without empty cells",()=>{
+  assert.equal(new Set(technical.map(r=>r[0])).size,technical.length);
+  for (const row of technical){
+    assert.equal(row.length,languages.length);
+    assert.ok(row.every(cell=>cell.trim()&&!/[<>]/.test(cell)));
+  }
+  assert.equal(term(27,'es'),'Revisar antes de ejecutar');
+  assert.equal(term(27,'en'),'Review before execution');
+});
