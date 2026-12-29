@@ -1,0 +1,21 @@
+{
+  "schema":1, "id":"Product", "revision":1,
+  "allow":["static/","templates/","tools/","docs/","offline-preview/","README.md","AGENTS.md","PLANS.md",".gitignore",".gitattributes","app.py","contract.py","draft.py","audit.py","engine.py","reports.py","repository.py","laboratory.py","demo.py","test_core.py","test_draft.py","test_product.py","test_hardening.py","test_scale.py","requirements.txt","requirements-build.txt","setup.bat","start.bat","verify.bat","build-windows.bat","cases.json","cases-extra.json","review-policy.json"],
+  "deny":[".env","reviews.sqlite"],
+  "requirements":[
+    {"id":"Local","title":"Keep the local binding","checkIds":["Loopback"]},
+    {"id":"Entry","title":"Keep the judge experience","checkIds":["Demo","Styles","UI"]},
+    {"id":"Checks","title":"Keep verification and both fixture sets","checkIds":["Engine","Suite1","Suite2"]},
+    {"id":"Approval","title":"Preserve the explicit review action","checkIds":["Approve"]}
+  ],
+  "checks":[
+    {"id":"Loopback","type":"textContains","path":"app.py","literal":"host=\"127.0.0.1\""},
+    {"id":"Demo","type":"textContains","path":"templates/index.html","literal":"judge / trace"},
+    {"id":"Styles","type":"fileExists","path":"static/style.css"},
+    {"id":"UI","type":"fileExists","path":"static/ui.js"},
+    {"id":"Engine","type":"fileExists","path":"engine.py"},
+    {"id":"Suite1","type":"fileExists","path":"cases.json"},
+    {"id":"Suite2","type":"fileExists","path":"cases-extra.json"},
+    {"id":"Approve","type":"textContains","path":"static/ui.js","literal":"Approve & run"}
+  ]
+}
