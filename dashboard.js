@@ -121,6 +121,7 @@ function editor(i){
 }
 function update(c){
  E.validate(c);
+ if(/password|api[_-]?key|-----BEGIN |gh[pousr]_|authorization|secret|bearer /i.test(json(c)))throw Error("Remove sensitive fields before saving");
  localStorage.setItem("rules:"+repo,json(c));contract=c;invalidate();claims=[];events=[]
 }
 function save(){
@@ -166,7 +167,7 @@ async function action(k,target){
  else switch(k){
  case "unsafe":case "correct":await revisions(ctx.cases.Baseline,k==="unsafe"?ctx.cases.Unsafe:ctx.cases.Corrected);page=3;break;
  case "reset":if(confirm("Replace demo rules?")){update(demoRules());await revisions(ctx.cases.Baseline,ctx.cases.Unsafe)}break;
- case "compare":await revisions($("#base").value,$("#candidate").value);break;
+ case "compare":try{await revisions($("#base").value,$("#candidate").value)}finally{render()}break;
  case "new":return editor(contract.requirements.length);
  case "add":return addCheck();
  case "remove":return target.closest("fieldset").remove();
@@ -182,7 +183,7 @@ async function action(k,target){
  preview={body,...await api("preview",body)};page=4;break
  }
  case "run":{
- const p=preview;invalidate();const start=performance.now();
+ const p=preview;invalidate();render();const start=performance.now();
  const [b,c]=await api("run",{...p.body,ticket:p.ticket});
  const result=E.review(contract,b,c,candidate,claims);
  const record={repo,base,candidate,contract:p.body.contract,time:new Date().toISOString(),ms:performance.now()-start,decision:result.decision,
@@ -198,12 +199,12 @@ async function action(k,target){
  case "bench":return download("benchmark.json",json(bench));
  case "csv":return download("benchmark.csv",csv(bench.rows));
  }
- render();if(k.startsWith("see"))el.querySelector("#pick")?.focus();else window.scrollTo(0,0)
+ render();if(k.startsWith("see"))el.querySelector("#pick")?.scrollIntoView();else window.scrollTo(0,0)
 }
 async function task(fn){
  if(busy)return;busy=true;$("#notice").textContent="Working locally…";el.inert=true;$("#repo").disabled=true;
  try{await fn();$("#notice").textContent=""}
- catch(e){$("#notice").textContent=e instanceof SyntaxError?"Invalid JSON. Check quotes and commas.":e.message;$("#repo").value=repo;if(ctx&&!el.children.length)render();window.scrollTo(0,0)}
+ catch(e){$("#notice").textContent=e instanceof SyntaxError?"Invalid JSON. Check quotes and commas.":e.message;$("#repo").value=repo;if(ctx&&(!el.children.length||$("#notice").textContent.startsWith("Preview expired")))render();window.scrollTo(0,0)}
  finally{busy=false;el.inert=false;$("#repo").disabled=false}
 }
 document.addEventListener("click",e=>{let k=e.target.dataset.action;if(k)task(()=>action(k,e.target))});
