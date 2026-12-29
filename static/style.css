@@ -836,3 +836,7 @@ body.dark.contrast {--ink:#fff;--muted:#eee;--card:#000;--bg:#000;--accent:#d8ce
 }
 .proof-row[hidden]{display:none}
 .proof-row strong {font-size:1rem}
+.timeline-entry{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:center;border-top:var(--edge);padding:12px 0}
+.timeline-entry meter{width:100%;display:block;accent-color:var(--accent)}
+#draftPreview pre,details pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:950px){.timeline-entry{grid-template-columns:minmax(0,1fr)}}

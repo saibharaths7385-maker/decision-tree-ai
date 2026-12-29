@@ -1,8 +1,9 @@
-import { languages, words } from "./languages.js";
+import { languages, words, guideWords } from "./languages.js";
 const $ = id => document.getElementById(id);
 let locale = localStorage.getItem("language") || "en";
 if (!languages.some(([key])=>key===locale)) locale="en";
 let labels=words(locale);
+export const phrase=i=>'<span data-phrase="'+i+'">'+guideWords(locale)[i]+'</span>';
 export const translate = i => labels[i];
 const statuses=words("en").slice(31,36);
 export function statusText(s){
@@ -23,6 +24,7 @@ function applyLanguage(code){
   });
   $("preferences").setAttribute("aria-label",labels[9]);
   $("theme").setAttribute("aria-label",labels[10]);
+  document.querySelectorAll("[data-phrase]").forEach(el=>el.textContent=guideWords(code)[Number(el.dataset.phrase)]);
   $("loginError").textContent="";
   document.querySelectorAll("section h1").forEach(h=>{
     const active=[...document.querySelectorAll("nav button")].findIndex(b=>b.classList.contains("active"));
@@ -136,12 +138,13 @@ export function setup(enter){
   function contrast(value){
     document.body.classList.toggle("contrast",value);
     $("contrast").setAttribute("aria-pressed",String(value));
-    $("contrast").textContent="High contrast · "+(value?"On":"Off");
+    $("contrast").innerHTML=phrase(18)+" · "+(value?"On":"Off");
     localStorage.setItem("contrast",String(value));
   }
   contrast(localStorage.getItem("contrast")==="true");
   $("contrast").onclick=()=>contrast(!document.body.classList.contains("contrast"));
   audioControls();
+  voiceNavigation();
   const welcome=$("welcome");
   welcome.oncancel=e=>e.preventDefault();
   welcome.showModal();
@@ -157,5 +160,69 @@ export function setup(enter){
     e.preventDefault();
     if($("username").value.trim()==="judge"&&$("pass").value==="trace")open(true);
     else $("loginError").textContent=labels[36];
+  };
+}
+
+// Only navigate between existing views. Never send audio to a remote recognizer.
+function voiceNavigation(){
+  const button=$("voiceNav"), note=$("voiceNote");
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let current, timeout, request=0;
+  function stop(){
+    request++;
+    clearTimeout(timeout);
+    const active=current;
+    current=null;
+    active?.abort();
+    button.disabled=false;
+    $("cancelVoice").hidden=true;
+  }
+  const cancel=()=>{stop();note.textContent=""};
+  $("cancelVoice").onclick=cancel;
+  $("settings").addEventListener("close",cancel);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)cancel()});
+  $("language").addEventListener("change",cancel);
+  $("startMic").addEventListener("click",cancel);
+  if(!Recognition?.available || !("processLocally" in Recognition.prototype)){
+    button.hidden=true;
+    note.textContent="Local speech is unavailable. Use the navigation menu or Alt + 1–8.";
+    return;
+  }
+  button.onclick=async()=>{
+    $("stopMic").click();
+    stop();
+    const attempt=request;
+    const lang={en:"en-US",hi:"hi-IN",ta:"ta-IN",te:"te-IN",kn:"kn-IN",de:"de-DE",es:"es-ES",fr:"fr-FR"}[locale];
+    button.disabled=true;
+    $("cancelVoice").hidden=false;
+    note.textContent="Checking for an installed offline language pack…";
+    timeout=setTimeout(()=>{stop();note.textContent="Stopped. Try again."},12000);
+    try{
+      const available=await Recognition.available({langs:[lang],processLocally:true});
+      if(attempt!==request)return;
+      if(available!=="available")throw Error();
+      const recognizer=new Recognition();
+      current=recognizer;
+      recognizer.processLocally=true;
+      if(recognizer.processLocally!==true)throw Error();
+      recognizer.lang=lang;
+      recognizer.continuous=false;
+      recognizer.onresult=e=>{
+        if(request!==attempt)return;
+        const clean=s=>s.trim().replace(/[.?!।]+$/u,"").toLocaleLowerCase(lang);
+        const phrase=clean(e.results[0][0].transcript);
+        const index=labels.slice(0,8).findIndex(title=>clean(title)===phrase);
+        stop();
+        if(index<0){note.textContent="No section matched. Say a menu label exactly.";return}
+        $("settings").close();
+        document.querySelectorAll("nav button")[index].click();
+      };
+      recognizer.onerror=()=>{if(attempt===request){stop();note.textContent="Speech unavailable. Check permissions or use the keyboard."}};
+      recognizer.onend=()=>{if(attempt===request){stop();note.textContent="No command received."}};
+      note.textContent="Listening locally · say one menu label";
+      recognizer.start();
+    }catch{
+      if(attempt===request){stop();note.textContent="No local speech pack available for this language. No audio sent."}
+    }
   };
 }

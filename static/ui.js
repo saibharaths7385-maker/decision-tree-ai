@@ -1,5 +1,5 @@
 import {comparable,comparison,brief,standalone,handoff} from "./review.js";
-import {setup, translate, statusText} from "./preferences.js";
+import {setup, translate, statusText, phrase} from "./preferences.js";
 const $ = (q) => document.querySelector(q),
   area = $("section"),
   notice = $("#notice");
@@ -236,12 +236,12 @@ function coach(){
   if(!unsafe && candidate!==commits[0])return "";
   const pair=run && historyRows.findIndex(r=>comparable(r,run)&&r.candidate===commits[1]);
   const [step,title,action,key]=!run
-    ? unsafe ? [1,"Inspect the completion claims before testing.","Review claims","audit"]
-             : [3,"Test the corrected commit with the same rules.","Preview correction","preview"]
-    : unsafe ? [2,"Inspect the evidence below, then try the correction.","Select correction","corrected"]
-             : pair>=0 ? [4,"Compare both decisions and export the evidence.","See before and after","pair"+pair]
+    ? unsafe ? [1,phrase(1),phrase(2),"audit"]
+             : [3,phrase(5),phrase(6),"preview"]
+    : unsafe ? [2,phrase(3),phrase(4),"corrected"]
+             : pair>=0 ? [4,phrase(7),phrase(8),"pair"+pair]
                        : [1,"Verify the unsafe change to establish a comparison.","Select unsafe","unsafe"];
-  return '<div class="guide-next flex between"><div><small>JUDGE WALKTHROUGH · '+step+' / 4</small><p>'+title+'</p></div>'+btn(action,"tour"+key)+'</div>';
+  return '<div class="guide-next flex between"><div><small>'+phrase(0)+' · '+step+' / 4</small><p>'+title+'</p></div>'+btn(action,"tour"+key)+'</div>';
 }
 function compareView(i=0,j=previousIndex(i)){
   const latest=historyRows[i],earlier=historyRows[j];
@@ -250,7 +250,7 @@ function compareView(i=0,j=previousIndex(i)){
   const valid=comparable(earlier,latest);
   area.innerHTML=flex("<h1>Compare reviews</h1>",btn("Evidence pack","p7"))+
     box('<div class="proof-pair"><label>Before<select id="older">'+options(j)+'</select></label><label>After<select id="newer">'+options(i)+'</select></label></div>'+
-    (valid?group(btn("Review brief","brief"+i,"primary"),btn("Only changes","onlyChanges"))+
+    (valid?group(btn(phrase(16),"brief"+i,"primary"),btn(phrase(17),"onlyChanges"))+
        comparison(earlier,latest):"<p role='status'>Choose two distinct reviews with the same repository, baseline and contract. A rule change requires a fresh review of both commits.</p>"));
   $("#older").onchange=$("#newer").onchange=()=>compareView(Number(val("newer")),Number(val("older")));
   if(valid)$("#older").dataset.pair=String(j);
@@ -264,29 +264,57 @@ function showBrief(i){
   scrollTo(0,0);
 }
 
-function historyBlock() {
-  if (!historyRows.length) return "";
-  return box(
-    flex("<h2>Recent reviews</h2>", btn("Evidence pack →", "p7", "link")) +
-      historyRows
-        .slice(0, 4)
-        .map((r) =>
-          flex(
-            group(
-              short(r.candidate),
-              tag(r.gate),
-              esc(new Date(r.utc).toLocaleString()),
-            ),
-            count(r, "Verified") +
-              " / " +
-              r.rows.length +
-              " verified · " +
-              r.risks.length +
-              " violations",
-          ),
-        )
-        .join(""),
-  );
+function historyBlock(){
+  if(!historyRows.length)return "";
+  return box(flex("<h2>"+phrase(9)+"</h2>",btn("Compare & export","p7","link"))+
+    "<p>Last ten local decisions, newest first. Each bar shows the share verified on that run. Rules and baselines may differ.</p>"+
+    historyRows.map((r,i)=>{
+      const passed=count(r,"Verified"), total=r.rows.length;
+      const replayable=r.hash===hash && r.repository===repo;
+      return '<div class="timeline-entry">'+group(short(r.candidate),tag(r.gate),esc(new Date(r.utc).toLocaleString()))+
+        '<div><meter aria-label="Verified requirements" value="'+passed+'" max="'+Math.max(1,total)+'"></meter> '+
+        passed+'/'+total+' verified · '+r.risks.length+' policy findings</div>'+
+        group(btn("Brief","brief"+i),replayable?btn(phrase(10),"replay"+i):"<small>Contract changed</small>")+'</div>';
+    }).join(""));
+}
+function intake(){
+  return box('<details><summary class="contract">'+phrase(11)+'</summary>'+
+    '<p>One statement per line. Use paths without spaces. Keep credentials out. This parser requires exact English patterns.</p>'+
+    '<pre>guide.md must exist\ndebug.log must be absent\nLICENSE must remain unchanged\nREADME.md must contain "Setup"\nREADME.md must not contain "TODO"\nsettings.json /login must exist\nsettings.json /debug must equal false</pre>'+
+    '<label>Acceptance statements<textarea id="statements" maxlength="4096" rows="4"></textarea></label>'+
+    btn(phrase(12),"draft","primary")+'<div id="draftPreview" aria-live="polite"></div></details>');
+}
+let proposal=null;
+async function draftChecks(){
+  const input=$("#statements"), output=$("#draftPreview");
+  output.replaceChildren();
+  proposal=null;
+  const raw=input.value;
+  const d=await api("draft",{hash,text:raw});
+  if(input.value!==raw)return;
+  proposal={raw,hash,repo,contract:d.contract};
+  input.oninput=()=>{proposal=null;output.replaceChildren()};
+  output.innerHTML="<h3>Review proposed assertions</h3><pre>"+
+    esc(JSON.stringify(d.contract.checks.slice(c.checks.length),null,2))+
+    "</pre><p>Existing rules and file permissions are preserved. Saving invalidates any pending approval.</p>"+
+    btn(phrase(13),"acceptDraft","primary");
+}
+function blockers(){
+  if(!run || run.gate==="Approved")return "";
+  const groups=new Map();
+  for(const [i,r] of run.rows.entries()){
+    if(r.status==="Verified")continue;
+    const failed=r.checks.filter(x=>x.status!=="Verified");
+    for(const x of failed.length?failed:[{reason:"No mapped assertion",next:"Add a check in Requirements."}]){
+      const label=x.reason;
+      if(!groups.has(label))groups.set(label,new Map());
+      groups.get(label).set(i,x.next||"Inspect the evidence graph.");
+    }
+  }
+  return box("<h2>"+phrase(14)+"</h2>"+
+    (run.risks.length?group(btn("Inspect file policy","p5"),esc([...new Set(run.risks.map(x=>x.reason))].join(", "))):"")+
+    [...groups].map(([reason,items])=>'<details><summary>'+esc(reason)+' · '+items.size+'</summary>'+
+      [...items].map(([i,next])=>flex(btn(esc(c.requirements[i].id)+" →","graph"+i),esc(next))).join("")+'</details>').join(""));
 }
 function signals() {
   if (!run)
@@ -820,7 +848,7 @@ function explorer() {
   );
 }
 function requirements() {
-  return (
+  return (intake() +
     box(
       flex(
         "<h2>" + esc(c.id) + " · v" + c.revision + "</h2>",
@@ -1001,7 +1029,7 @@ const risks = riskPanel;
 function evidence() {
   return (
     box(
-      (historyRows.length>1 ? btn("Compare reviews","side","primary") : "") + btn("Benchmark exports", "p6", "link") +
+      (historyRows.length>1 ? btn(phrase(15),"side","primary") : "") + btn("Benchmark exports", "p6", "link") +
         "<h2>Completed reviews</h2><p>Application evidence only. Development logs live in docs/evidence. Most recent ten runs. Exports use aliases and omit file contents, paths and free text.</p>",
     ) +
     historyRows
@@ -1010,7 +1038,7 @@ function evidence() {
           flex(
             "<b>" + esc(r.utc) + " · " + r.gate + "</b>",
             '<div class="flex">' +
-              btn("Review brief", "brief" + i) + btn("Check JSON", "match" + i) + btn("JSON", "json" + i) +
+              btn(phrase(16), "brief" + i) + btn("Check JSON", "match" + i) + btn("JSON", "json" + i) +
               btn("Markdown", "md" + i) +
               btn("ZIP", "zip" + i) +
               "</div>",
@@ -1075,7 +1103,7 @@ function render(n = page) {
         : "",
     ) +
     [
-      () => guidedBar() + coach() + signals() + overview() + historyBlock(),
+      () => guidedBar() + coach() + signals() + blockers() + overview() + historyBlock(),
       explorer,
       () =>
         requirements() +
@@ -1149,6 +1177,27 @@ const val = (id) => $("#" + id).value;
 async function act(k) {
   if(k.startsWith("tour"))k=k.slice(4);
   const i = Number(k.match(/-?\d+$/)?.[0]);
+  if(k==="draft")return draftChecks();
+  if(k==="acceptDraft"){
+    if(!proposal||proposal.hash!==hash||proposal.repo!==repo||proposal.raw!==val("statements"))
+      throw Error("Preview the current draft first.");
+    await save(proposal.contract);
+    proposal=null;
+    return;
+  }
+  if(k.startsWith("replay")){
+    const prior=historyRows[i];
+    if(prior.hash!==hash||prior.repository!==repo)throw Error("Original contract unavailable.");
+    if(!confirm("Load the recorded commit pair? Current session claims and events will be cleared. Approval is still required."))return;
+    const pair={base:prior.base,candidate:prior.candidate,events:[],claims:[],hash};
+    const fresh=await api("preview",pair);
+    reset();
+    base=prior.base;candidate=prior.candidate;
+    claims=[];log=[];demoEvents=false;claimSource="Replay · checks only";
+    preview=fresh;changes=fresh.changes;
+    render(4);
+    return;
+  }
   if(k.startsWith("match")){
     const target=$("#match"+i), saved=historyRows[i], owner=repo;
     const picker=document.createElement("input");
@@ -1181,9 +1230,10 @@ async function act(k) {
   if(k.startsWith("brief"))return showBrief(i);
   if(k==="onlyChanges"){
     const button=$('[data-act="onlyChanges"]');
-    const hide=button.textContent==="Only changes";
+    const hide=button.getAttribute("aria-pressed")!=="true";
+    button.setAttribute("aria-pressed",String(hide));
     document.querySelectorAll('[data-change="Unchanged"]').forEach(el=>el.hidden=hide);
-    button.textContent=hide?"Show all":"Only changes";
+    button.innerHTML=hide?"Show all":phrase(17);
     return;
   }
   if(k==="printNow")return window.print();
@@ -1425,3 +1475,11 @@ setup(demoOnly => task(async () => {
   }
   render();
 }));
+
+document.addEventListener("keydown",e=>{
+  if(!e.altKey||e.ctrlKey||e.shiftKey||e.metaKey||e.repeat||busy||
+    !/^[1-8]$/.test(e.key)||$("dialog[open]")||
+    e.target.closest("input,textarea,select,[contenteditable]"))return;
+  e.preventDefault();
+  document.querySelectorAll("nav button")[Number(e.key)-1].click();
+});

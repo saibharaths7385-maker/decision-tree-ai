@@ -32,3 +32,13 @@ test("review checklist separates contradictory claims and passing changes",()=>{
   assert.match(handoff(a),/Contradicted claim/);
   assert.doesNotMatch(handoff(b),/\[ \]/);
 });
+
+import {languages,words,guideWords} from '../static/languages.js';
+for(const [key,name] of languages){
+  test(name+" has every navigation and guide label",()=>{
+    for(const list of [words,guideWords]){
+      assert.equal(list(key).length,list("en").length);
+      assert.ok(list(key).every(label=>label.trim().length>0));
+    }
+  });
+}

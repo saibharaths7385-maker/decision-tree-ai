@@ -8,7 +8,7 @@ from waitress import create_server
 from contract import require, validate, parse, events, digest, Invalid
 from repository import Repository, MB, local_path
 from engine import evaluate, policy, V, lookup
-import demo, reports, laboratory, audit
+import demo, reports, laboratory, audit, draft
 
 
 def migrate(db):
@@ -185,6 +185,7 @@ def create(roots, dbfile, port=8765, guided=False):
             require(
                 op
                 in (
+                    "draft",
                     "claims",
                     "forget",
                     "restore",
@@ -234,6 +235,10 @@ def create(roots, dbfile, port=8765, guided=False):
                 )
             c = current(key)
             h = digest(c)
+            if op == "draft":
+                require(set(d) == {"repo", "hash", "text"} and d["hash"] == h,
+                        "Contract changed. Reload and try again.")
+                return dict(contract=safe(draft.propose(c, safe(d["text"]))))
             if op == "claims":
                 pending.clear()
                 return dict(claims=safe(audit.validate_claims(parse(d["raw"]), c)))

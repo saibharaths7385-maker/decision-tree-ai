@@ -108,7 +108,27 @@ const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
  await click('#preferences');
  for(let i=0;i<7;i++)await click('#smaller');
  assert.equal(await p.textContent('#resetSize'),'80%');
- await click('#resetSize');await click('#logout');await p.waitForSelector('#welcome[open]');
+ await click('#resetSize');await click('#closePrefs');
+ await p.setViewportSize({width:1366,height:850});
+ await p.once('dialog',d=>d.accept());
+ await click('[data-act=replay1]');
+ await p.waitForSelector('[data-act=run]');
+ await click('[data-act=run]');
+ await p.waitForSelector('.tag.Blocked');
+ await p.keyboard.press('Alt+3');
+ await p.getByText('Draft checks from acceptance statements').click();
+ await p.fill('#statements','settings.json /theme must exist\nLICENSE must be absent');
+ await click('[data-act=draft]');
+ await p.waitForSelector('[data-act=acceptDraft]');
+ await shot('draft');
+ await p.fill('#statements','a must exist');
+ assert.equal(await p.locator('[data-act=acceptDraft]').count(),0);
+ await click('[data-act=draft]');
+ await click('[data-act=acceptDraft]');
+ await p.getByText('Draft-1',{exact:true}).waitFor();
+ await p.keyboard.press('Alt+1');
+ await p.getByText('Contract changed').first().waitFor();
+ await click('#preferences');await click('#logout');await p.waitForSelector('#welcome[open]');
  assert.deepEqual(errors,[]);console.log('Browser checks passed');
  }finally{await browser?.close();server.kill()}
 })().catch(e=>{console.error(e);process.exitCode=1})
