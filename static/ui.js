@@ -1,3 +1,4 @@
+import {comparable,comparison,brief,standalone,handoff} from "./review.js";
 import {setup, translate, statusText} from "./preferences.js";
 const $ = (q) => document.querySelector(q),
   area = $("section"),
@@ -226,6 +227,43 @@ function guidedBar() {
   if (!guided) return "";
   return `<div class="guide flex between"><div class="flex"><small>DEMO</small>${btn("A · Unsafe", "unsafe", candidate === commits[1] ? "chosen" : "")}${btn("B · Corrected", "corrected", candidate === commits[0] ? "chosen" : "")}</div>${btn("Review supplied claims →", "audit", "link")}</div>`;
 }
+function previousIndex(i) {
+  return historyRows.findIndex((r,j)=>j>i && comparable(r,historyRows[i]));
+}
+function coach(){
+  if(!guided)return "";
+  const unsafe=candidate===commits[1];
+  if(!unsafe && candidate!==commits[0])return "";
+  const pair=run && historyRows.findIndex(r=>comparable(r,run)&&r.candidate===commits[1]);
+  const [step,title,action,key]=!run
+    ? unsafe ? [1,"Inspect the completion claims before testing.","Review claims","audit"]
+             : [3,"Test the corrected commit with the same rules.","Preview correction","preview"]
+    : unsafe ? [2,"Inspect the evidence below, then try the correction.","Select correction","corrected"]
+             : pair>=0 ? [4,"Compare both decisions and export the evidence.","See before and after","pair"+pair]
+                       : [1,"Verify the unsafe change to establish a comparison.","Select unsafe","unsafe"];
+  return '<div class="guide-next flex between"><div><small>JUDGE WALKTHROUGH · '+step+' / 4</small><p>'+title+'</p></div>'+btn(action,"tour"+key)+'</div>';
+}
+function compareView(i=0,j=previousIndex(i)){
+  const latest=historyRows[i],earlier=historyRows[j];
+  const options=n=>historyRows.map((r,index)=>
+    '<option value="'+index+'" '+(index===n?"selected":"")+'>'+esc(r.utc.slice(0,19)+" · "+r.candidate.slice(0,8)+" · "+r.gate+" · "+r.id.slice(0,5))+'</option>').join("");
+  const valid=comparable(earlier,latest);
+  area.innerHTML=flex("<h1>Compare reviews</h1>",btn("Evidence pack","p7"))+
+    box('<div class="proof-pair"><label>Before<select id="older">'+options(j)+'</select></label><label>After<select id="newer">'+options(i)+'</select></label></div>'+
+    (valid?group(btn("Review brief","brief"+i,"primary"),btn("Only changes","onlyChanges"))+
+       comparison(earlier,latest):"<p role='status'>Choose two distinct reviews with the same repository, baseline and contract. A rule change requires a fresh review of both commits.</p>"));
+  $("#older").onchange=$("#newer").onchange=()=>compareView(Number(val("newer")),Number(val("older")));
+  if(valid)$("#older").dataset.pair=String(j);
+  scrollTo(0,0);
+}
+let printing;
+function showBrief(i){
+  const current=historyRows[i],prior=historyRows[$("#older")?.dataset.pair];
+  printing={current,prior};
+  area.innerHTML=flex(btn("Evidence pack","p7"),group(btn("Print / Save PDF","printNow","primary"),btn("Offline HTML","standalone"),btn("PR checklist","handoff")))+brief(current,prior);
+  scrollTo(0,0);
+}
+
 function historyBlock() {
   if (!historyRows.length) return "";
   return box(
@@ -963,7 +1001,7 @@ const risks = riskPanel;
 function evidence() {
   return (
     box(
-      btn("Benchmark exports", "p6", "link") +
+      (historyRows.length>1 ? btn("Compare reviews","side","primary") : "") + btn("Benchmark exports", "p6", "link") +
         "<h2>Completed reviews</h2><p>Application evidence only. Development logs live in docs/evidence. Most recent ten runs. Exports use aliases and omit file contents, paths and free text.</p>",
     ) +
     historyRows
@@ -972,7 +1010,7 @@ function evidence() {
           flex(
             "<b>" + esc(r.utc) + " · " + r.gate + "</b>",
             '<div class="flex">' +
-              btn("JSON", "json" + i) +
+              btn("Review brief", "brief" + i) + btn("JSON", "json" + i) +
               btn("Markdown", "md" + i) +
               btn("ZIP", "zip" + i) +
               "</div>",
@@ -1037,7 +1075,7 @@ function render(n = page) {
         : "",
     ) +
     [
-      () => guidedBar() + signals() + overview() + historyBlock(),
+      () => guidedBar() + coach() + signals() + overview() + historyBlock(),
       explorer,
       () =>
         requirements() +
@@ -1109,7 +1147,21 @@ function upload(kind) {
 }
 const val = (id) => $("#" + id).value;
 async function act(k) {
+  if(k.startsWith("tour"))k=k.slice(4);
   const i = Number(k.match(/-?\d+$/)?.[0]);
+  if(k==="side")return compareView();
+  if(k.startsWith("pair"))return compareView(0,i);
+  if(k.startsWith("brief"))return showBrief(i);
+  if(k==="onlyChanges"){
+    const button=$('[data-act="onlyChanges"]');
+    const hide=button.textContent==="Only changes";
+    document.querySelectorAll('[data-change="Unchanged"]').forEach(el=>el.hidden=hide);
+    button.textContent=hide?"Show all":"Only changes";
+    return;
+  }
+  if(k==="printNow")return window.print();
+  if(k==="standalone")return download(new Blob([standalone(printing.current,printing.prior)],{type:"text/html"}),"decisiontrace-review.html");
+  if(k==="handoff")return download(new Blob([handoff(printing.current)],{type:"text/markdown"}),"review-checklist.md");
   if (k === "campaign" || k === "release") {
     notice.textContent = "Running paired trials in temporary repositories…";
     lab = await api("benchmark", {

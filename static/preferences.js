@@ -133,6 +133,14 @@ export function setup(enter){
   $("preferences").onclick=()=>$("settings").showModal();
   $("closePrefs").onclick=()=>$("settings").close();
   $("logout").onclick=()=>location.reload();
+  function contrast(value){
+    document.body.classList.toggle("contrast",value);
+    $("contrast").setAttribute("aria-pressed",String(value));
+    $("contrast").textContent="High contrast · "+(value?"On":"Off");
+    localStorage.setItem("contrast",String(value));
+  }
+  contrast(localStorage.getItem("contrast")==="true");
+  $("contrast").onclick=()=>contrast(!document.body.classList.contains("contrast"));
   audioControls();
   const welcome=$("welcome");
   welcome.oncancel=e=>e.preventDefault();
