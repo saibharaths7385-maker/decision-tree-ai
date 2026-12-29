@@ -50,6 +50,7 @@ const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
  assert.equal(await p.textContent('#resetSize'),'110%');
  assert.ok(await p.evaluate(()=>document.body.classList.contains('dark')));
  await click('#preferences');
+ await p.selectOption('#language','en');
  await context.clearPermissions(); await context.grantPermissions(['geolocation'],{origin:url});
  await click('#startMic');
  await p.waitForFunction(()=>document.getElementById('micStatus').textContent.includes('denied'));
@@ -129,6 +130,48 @@ const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
  await p.keyboard.press('Alt+1');
  await p.getByText('Contract changed').first().waitFor();
  await click('#preferences');await click('#logout');await p.waitForSelector('#welcome[open]');
+ // Inject a recognizer test double to check event handling without recording voices.
+ await p.addInitScript(()=>{
+   window.voiceCalls=[];
+   class LocalTest {
+     get processLocally(){return this.local}
+     set processLocally(v){this.local=v}
+     static async available(opts){window.voiceCalls.push(opts);return window.pack||"available"}
+     start(){window.currentVoice=this}
+     abort(){this.stopped=true}
+   }
+   Object.defineProperty(window,"SpeechRecognition",{value:LocalTest,configurable:true});
+ });
+ await p.reload();
+ await login();
+ await click("#preferences");
+ await click("#settings details summary");
+ const listen=async(phrase)=>{
+   await click("#voiceNav");
+   await p.waitForFunction(()=>window.currentVoice&&!window.currentVoice.stopped);
+   return p.evaluate(transcript=>{
+     const voice=window.currentVoice;
+     if(!voice.processLocally)throw Error("Unexpected remote fallback");
+     voice.onresult({results:[[{transcript}]]});
+     return voice.stopped;
+   },phrase);
+ };
+ assert.equal(await listen("Approve & run"),true);
+ assert.equal(await p.locator("#settings").isVisible(),true);
+ assert.equal(await listen("Requirements."),true);
+ await p.waitForSelector("#allow");
+ await click("#preferences");
+ await p.selectOption("#language","es");
+ assert.equal(await p.locator("#allow").evaluate(node=>node.parentElement.textContent.trim().startsWith("Rutas permitidas")),true);
+ await listen("Verificación");
+ await p.waitForSelector('[data-tech="27"]');
+ assert.equal(await p.textContent('[data-tech="27"]'),"Revisar antes de ejecutar");
+ await click("#preferences");
+ await p.evaluate(()=>window.pack="unavailable");
+ await click("#voiceNav");
+ await p.waitForFunction(()=>document.querySelector("#voiceNote").textContent.includes("No local speech pack"));
+ assert.ok(await p.evaluate(()=>window.voiceCalls.every(call=>call.processLocally)));
+ console.log("Simulated recognition: reject approval, local-only routing, English and Spanish navigation and missing pack passed");
  assert.deepEqual(errors,[]);console.log('Browser checks passed');
  }finally{await browser?.close();server.kill()}
 })().catch(e=>{console.error(e);process.exitCode=1})
