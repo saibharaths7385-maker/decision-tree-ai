@@ -1010,7 +1010,7 @@ function evidence() {
           flex(
             "<b>" + esc(r.utc) + " · " + r.gate + "</b>",
             '<div class="flex">' +
-              btn("Review brief", "brief" + i) + btn("JSON", "json" + i) +
+              btn("Review brief", "brief" + i) + btn("Check JSON", "match" + i) + btn("JSON", "json" + i) +
               btn("Markdown", "md" + i) +
               btn("ZIP", "zip" + i) +
               "</div>",
@@ -1023,7 +1023,7 @@ function evidence() {
             r.id +
             '</code><details><summary class="contract">Preview sanitized report</summary><pre>' +
             esc(JSON.stringify(r, null, 2)) +
-            "</pre></details>",
+            "</pre></details>"+'<p id="match'+i+'" role="status"></p>',
         ),
       )
       .join("")
@@ -1149,6 +1149,33 @@ const val = (id) => $("#" + id).value;
 async function act(k) {
   if(k.startsWith("tour"))k=k.slice(4);
   const i = Number(k.match(/-?\d+$/)?.[0]);
+  if(k.startsWith("match")){
+    const target=$("#match"+i), saved=historyRows[i], owner=repo;
+    const picker=document.createElement("input");
+    picker.type="file";
+    picker.accept=".json";
+    target.textContent="Choose the original JSON download. Comparison stays in this browser.";
+    picker.oncancel=()=>target.textContent="Check cancelled.";
+    picker.onchange=async()=>{
+      const file=picker.files[0];
+      if(!file || !target.isConnected)return;
+      if(file.size>4*1024*1024){
+        target.textContent="File exceeds the 4 MiB review limit.";return;
+      }
+      target.textContent="Comparing with the saved review…";
+      try{
+        const original=await api("report",{repo:owner,id:saved.id,format:"json"},true);
+        const a=new Uint8Array(await original.arrayBuffer());
+        const b=new Uint8Array(await file.arrayBuffer());
+        const same=a.length===b.length && a.every((v,n)=>v===b[n]);
+        target.textContent=same?"Exact match to this local review. This does not prove authorship.":"Different bytes. Check the selected run or re-download. Even formatting changes count.";
+      }catch{
+        target.textContent="Could not compare this file. Reopen Evidence Pack and try again.";
+      }
+    };
+    picker.click();
+    return;
+  }
   if(k==="side")return compareView();
   if(k.startsWith("pair"))return compareView(0,i);
   if(k.startsWith("brief"))return showBrief(i);

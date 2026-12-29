@@ -1,0 +1,34 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {comparable,transitions,standalone,handoff} from '../static/review.js';
+const a={id:"a",repository:"demo",hash:"contract",base:"base",candidate:"first",gate:"Blocked",risks:[],
+  rows:[{id:"R1",status:"Failed",checks:[],audit:{result:"Contradicted claim"}}]};
+const b={...a,id:"b",candidate:"second",gate:"Approved",rows:[{id:"R1",status:"Verified",checks:[]}]};
+for(const field of ["repository","hash","base","id","rows"]){
+  test("reject mismatched or repeated "+field,()=>{
+    const other={...b,[field]:field==="rows"?[{id:"R2"}]:field==="id"?a.id:"another"};
+    assert.equal(comparable(a,other),false);
+    assert.throws(()=>transitions(a,other));
+  });
+}
+test("compare identical rules and reverse direction",()=>{
+  assert.equal(transitions(a,b)[0].change,"Now verified");
+  assert.equal(transitions(b,a)[0].change,"Now failing");
+});
+test("missing evidence remains distinct from failure",()=>{
+  const unknown={...b,rows:[{...b.rows[0],status:"Unverified"}]};
+  assert.equal(transitions(a,unknown)[0].change,"Evidence needed");
+});
+test("claims do not determine verification changes",()=>{
+  const altered={...a,id:"other",rows:[{...a.rows[0],audit:{result:"Stale claim"}}]};
+  assert.equal(transitions(a,altered)[0].change,"Claim changed");
+});
+test("offline report escapes markup and ignores extra properties",()=>{
+  const html=standalone({...a,private:"DO_NOT_EXPORT",risks:[{reason:"<script>unsafe</script>"}]});
+  assert.ok(html.includes("&lt;script&gt;"));
+  assert.doesNotMatch(html,/<script|DO_NOT_EXPORT/);
+});
+test("review checklist separates contradictory claims and passing changes",()=>{
+  assert.match(handoff(a),/Contradicted claim/);
+  assert.doesNotMatch(handoff(b),/\[ \]/);
+});

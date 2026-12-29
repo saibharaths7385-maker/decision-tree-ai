@@ -835,3 +835,4 @@ body.dark.contrast {--ink:#fff;--muted:#eee;--card:#000;--bg:#000;--accent:#d8ce
  .proof .proof-score strong {display:block}
 }
 .proof-row[hidden]{display:none}
+.proof-row strong {font-size:1rem}

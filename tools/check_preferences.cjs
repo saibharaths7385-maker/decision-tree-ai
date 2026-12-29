@@ -32,6 +32,9 @@ const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
  await click('nav [data-act=p0]');
  await click('#preferences');
  await p.selectOption('#palette','dark');
+ await click('#contrast');
+ assert.equal(await p.getAttribute('#contrast','aria-pressed'),'true');
+ await click('#contrast');
  await click('#larger');
  await p.selectOption('#language','te');
  await click('#startMic');
@@ -60,6 +63,38 @@ const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
    await shot(scenario);
    console.log(scenario,gate);
  }
+ await click('[data-act^=tourpair]');
+ await p.waitForSelector('.proof-row');
+ assert.equal(await p.locator('.proof-row').count(),9);
+ await shot('comparison');
+ await click('[data-act=onlyChanges]');
+ assert.equal(await p.locator('.proof-row:visible').count(),5);
+ await click('[data-act=brief0]');
+ await p.waitForSelector('.proof');
+ await shot('brief');
+ const pdf=await p.pdf({format:'A4',printBackground:true});
+ assert.ok(pdf.length>5000);
+ if(process.env.SHOTS)fs.writeFileSync(path.join(process.env.SHOTS,'brief.pdf'),pdf);
+ for(const action of ['standalone','handoff']){
+   const [item]=await Promise.all([p.waitForEvent('download'),click('[data-act='+action+']')]);
+   const contents=fs.readFileSync(await item.path(),'utf8');
+   assert.ok(contents.includes('Approved'));
+   assert.ok(!contents.includes('settings.json'));
+   if(action==='standalone')assert.ok(contents.includes('Before and after')&&!contents.includes('<script'));
+ }
+ await click('nav [data-act=p7]');
+ const [json]=await Promise.all([p.waitForEvent('download'),click('[data-act=json0]')]);
+ const original=fs.readFileSync(await json.path());
+ for(const changed of [false,true]){
+   const [chooser]=await Promise.all([p.waitForEvent('filechooser'),click('[data-act=match0]')]);
+   await chooser.setFiles({name:'decisiontrace.json',mimeType:'application/json',buffer:changed?Buffer.concat([original,Buffer.from(' ')]):original});
+   await p.waitForFunction(expected=>document.querySelector('#match0').textContent.includes(expected),changed?'Different bytes':'Exact match');
+ }
+ await click('[data-act=side]');
+ await p.selectOption('#older','0');
+ await p.waitForSelector('section [role=status]');
+ assert.equal(await p.locator('.proof-row').count(),0);
+ await click('nav [data-act=p0]');
  for(const width of [360,768,1024,1366,1440]){
    await p.setViewportSize({width,height:840});
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),String(width));

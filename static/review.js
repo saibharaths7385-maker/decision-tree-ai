@@ -19,7 +19,7 @@ export function transitions(a,b){
 }
 const safe=s=>String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 function score(r){
-  return '<div class="proof-score"><small>'+safe(r.candidate.slice(0,10))+' · '+safe(r.gate)+'</small><strong>'+verified(r)+' / '+r.rows.length+' verified</strong><span>'+r.risks.length+' policy findings · '+r.rows.filter(x=>audit(x)==="Contradicted claim").length+' contradicted claims</span></div>';
+  return '<div class="proof-score"><small>'+safe(r.candidate.slice(0,10))+' · '+safe(r.gate)+'</small><strong>'+verified(r)+' / '+r.rows.length+' verified</strong><span>'+r.risks.length+(r.risks.length===1?' policy finding · ':' policy findings · ')+r.rows.filter(x=>audit(x)==="Contradicted claim").length+' contradicted claims</span></div>';
 }
 export function comparison(a,b){
   const pairs=transitions(a,b);
