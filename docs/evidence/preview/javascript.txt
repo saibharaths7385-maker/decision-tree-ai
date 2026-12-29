@@ -1,0 +1,26 @@
+✔ reject mismatched or repeated repository (5.171736ms)
+✔ reject mismatched or repeated hash (0.589201ms)
+✔ reject mismatched or repeated base (0.241932ms)
+✔ reject mismatched or repeated id (0.654453ms)
+✔ reject mismatched or repeated rows (0.422139ms)
+✔ compare identical rules and reverse direction (0.515323ms)
+✔ missing evidence remains distinct from failure (0.820674ms)
+✔ claims do not determine verification changes (0.741517ms)
+✔ offline report escapes markup and ignores extra properties (1.258923ms)
+✔ review checklist separates contradictory claims and passing changes (0.844949ms)
+✔ English has every navigation and guide label (0.581447ms)
+✔ हिन्दी has every navigation and guide label (0.404557ms)
+✔ తెలుగు has every navigation and guide label (0.366174ms)
+✔ தமிழ் has every navigation and guide label (0.512708ms)
+✔ ಕನ್ನಡ has every navigation and guide label (0.305051ms)
+✔ Español has every navigation and guide label (2.535388ms)
+✔ Français has every navigation and guide label (0.50289ms)
+✔ Deutsch has every navigation and guide label (0.419654ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44.030003

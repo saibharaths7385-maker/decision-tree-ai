@@ -26,3 +26,5 @@ Cross-check changed paths against both trees before allowing verification. Rejec
 ## S06
 
 Retain the original settings suite. Freeze eight additional release cases separately. Compare the old and new engine with identical Git objects and alternating order. Cache only validated complete batch responses. Use per-object fallback for oversized, unsupported or incomplete batches. Keep small inputs on the original path. Distinguish engine speed from the cost of equivalent manual checks.
+
+2026-12-29 UTC · Draft statements reject unsupported wording instead of inventing intent. Replay excludes prior claims and requires approval. Voice navigation requires local recognition, never approves checks and falls back to keyboard shortcuts. PR checks use base-branch rules. Release publication is a manual main-only job after the test matrix.

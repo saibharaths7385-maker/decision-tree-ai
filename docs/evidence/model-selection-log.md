@@ -25,3 +25,5 @@ Codex runtime model and effort require manual confirmation. Local deterministic 
 ## S06 · 2026-12-25 UTC
 
 Codex model and effort require manual confirmation. Local Python, Git and browser measurements. No mandatory paid API.
+
+2026-12-29 UTC · Preview release. Model selector and reasoning effort require manual confirmation. The product uses deterministic local assertions and a fixed statement grammar. No model API is required.

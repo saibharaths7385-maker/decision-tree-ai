@@ -1,3 +1,6 @@
 docs/evidence/stage4/**.csv -text -diff
 docs/evidence/stage4/first-pass/*.csv -text -diff
 docs/evidence/stage6/*/*.csv -text -diff
+
+*.pdf binary
+*.mp4 binary

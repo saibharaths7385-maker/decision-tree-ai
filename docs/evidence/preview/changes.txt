@@ -1,0 +1,8 @@
+Local CLI validation with review-policy.json and full Git IDs
+cf8a31e 318255f
+Approved 4/4 verified 0 policy findings
+exit 0
+318255f 3763407
+Blocked 4/4 verified 1 policy findings
+F1 Protected file
+exit 1

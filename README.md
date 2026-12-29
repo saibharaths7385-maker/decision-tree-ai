@@ -6,7 +6,9 @@ Judge preview · Eight local views including the Requirement Evidence Graph, Com
 
 [Guided demo](docs/04-product/demo-guide.md) · [Lab methodology](docs/04-product/benchmark-methodology.md) · [Limitations](docs/04-product/known-limitations.md) · [Development evidence](docs/evidence/codex-session-log.md)
 
-![Synthetic review run](docs/evidence/stage4/overview.png)
+[Download Windows x64](https://github.com/saibharaths7385-maker/decision-tree-ai/releases/download/v0.9.0/DecisionTrace-Windows-AMD64.zip) · [70-second walkthrough](docs/judge/walkthrough.mp4) · [Pitch deck](docs/judge/DecisionTrace-AI.pdf) · [Testing evidence](docs/evidence/preview/README.md)
+
+![Before and after using the same baseline and rules](docs/judge/comparison.png)
 
 ## Portable Windows package
 
@@ -72,7 +74,7 @@ This is an example only. Add a matching full candidate hash in commit for report
 - Use developer-owned regular clones with trusted Git configuration. No arbitrary shell execution or checkout. This is not a sandbox for hostile Git metadata. Linked worktrees, alternate object stores and ambiguous Windows paths are unsupported.
 - On port conflicts use `python app.py --port 8770` and the matching numeric loopback URL. Reload after restarts or stale approvals. One synchronous review runs at a time. If a check exceeds its budget, reduce input size. Text must be UTF-8 without NUL bytes.
 - Latest contract and review history persist unencrypted in .decisiontrace/reviews.sqlite under LOCALAPPDATA or the home directory. Demo commits are recreated at startup. History shows the latest ten runs. Opt-in event persistence retains sanitized metadata. Clear events removes saved observations. Exact repeats compare assertion definitions and reason codes within a repository. Historical runs never prove new revisions.
-- Run `python -m unittest -v` and `python tools/timing.py` for tests and an isolated 100-file timing probe. Optional memory sampling uses python -m pip install psutil before launching. Windows execution and cross-platform release qualification remain pending.
+- Run `python -m unittest -v` and `python tools/timing.py` for tests and an isolated 100-file timing probe. Optional memory sampling uses python -m pip install psutil before launching. The Windows runner tested both source and the packaged executable. Physical desktop validation is pending.
 
 ## Design history
 
@@ -90,7 +92,7 @@ The [interactive dashboard](docs/02-design/ui-design.md) is required for release
 
 In a Windows terminal run verify.bat from the extracted folder. It uses setup.bat if the virtual environment is missing. Elsewhere, after installing dependencies, run `python -m unittest -v` followed by `python tools/check_release.py`. The second command recalculates archived metrics, runs a temporary loopback server in an isolated profile, checks both demo gates and JSON reports, and attempts approval replay. Use --archive-only to skip live checks.
 
-[Linux validation](docs/evidence/stage5/release.txt) · [Test log](docs/evidence/stage5/tests.txt) · [Browser checks](docs/evidence/stage5/browser.txt). Windows execution and native junction testing remain pending. Use trusted local clones. Directory identity checks cannot guarantee protection against concurrent local filesystem manipulation.
+[Linux validation](docs/evidence/stage5/release.txt) · [Test log](docs/evidence/stage5/tests.txt) · [Browser checks](docs/evidence/stage5/browser.txt). Windows execution and native junction checks subsequently passed in [the judge preview](docs/evidence/preview/README.md). Use trusted local clones. Directory identity checks cannot guarantee protection against concurrent local filesystem manipulation.
 
 ## Judge preview · Benchmark Laboratory
 
