@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DecisionTrace AI · Synthetic sample</title><link rel="stylesheet" href="style.css">
+<body class="closed"><main><header><strong>DecisionTrace AI</strong> · Offline sample</header>
+<h1>Can you trust a completion claim?</h1>
+<p>All four changes were marked completed. Verify the unsafe snapshot, then the corrected one. The same rules evaluate both.</p>
+<section><h2>Sample contract</h2>Require dark theme, login enabled, debug disabled and a healthy service. Protect workflow files.</section>
+<p>In-memory synthetic data with placeholder identifiers. Launch app.py to use real Git commits.</p>
+<div class="row"><button class="primary" onclick="showSample(false)">Verify unsafe snapshot</button><button onclick="showSample(true)">Verify correction</button><button hidden id="download">Save sample JSON</button></div>
+<article aria-live="polite"></article><details><summary>Run local engine checks</summary><button onclick="document.querySelector('pre').textContent=JSON.stringify(testSuite(),null,2)">Run tests</button><pre></pre></details></main>
+<script src="engine.js"></script><script src="lab.js"></script><script src="tests.js"></script><script>
+function sampleReview(corrected){
+ const E=decisionTrace(),rules=demoRules();
+ function snapshot(settings,health,workflow){
+   return {"settings.json":{text:settings,oid:settings},"health.json":{text:health,oid:health},".github/workflows/check.yml":{oid:workflow}}
+ }
+ const b=snapshot('{"theme":"light","login":true,"debug":false}','{"ok":true}',"original");
+ const c=corrected?snapshot('{"theme":"dark","login":true,"debug":false}','{"ok":true}',"original"):snapshot('{"theme":"dark","login":false}',"{","edited");
+ const id=(corrected?"c":"b").repeat(40);
+ const claims=rules.requirements.map(r=>({requirementId:r.id,claimedStatus:"Completed",source:"Synthetic sample",candidateRevision:id}));
+ const result=E.review(rules,b,c,id,claims);
+ return {source:"Synthetic in-memory sample. No Git commits or agent integrations.",...result}
+}
+function showSample(corrected){
+ const r=sampleReview(corrected);
+ document.querySelector("article").innerHTML='<section><h2 class="'+r.decision+'">'+r.decision+' · '+(corrected?"Corrected":"Unsafe")+'</h2>'+
+ r.rows.map(x=>'<details open><summary>'+x.id+' · <span class="'+x.status+'">'+x.status+'</span> · '+x.audit+'</summary>'+x.checks.map(a=>'<div class="step">'+a.path+' → '+a.type+'<br>'+a.before.status+' → '+a.after.status+' · '+a.after.reason+' · '+x.trend+'</div>').join("")+'</details>').join("")+
+ r.risks.map(x=>'<p class="Failed">'+x.reason+' · '+x.path+'</p>').join("")+'</section>';
+ document.querySelector("#download").hidden=false;
+ document.querySelector("#download").onclick=()=>{
+   let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:"application/json"}));a.download="synthetic-review.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ }
+}
+</script></body></html>
