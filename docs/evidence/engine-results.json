@@ -1,0 +1,303 @@
+{
+  "environment": "V8, synthetic in-memory inputs only. Placeholder identifiers. No timing claims.",
+  "checks": [
+    "fileExists  undefined",
+    "fileExists undefined undefined",
+    "fileAbsent  undefined",
+    "fileAbsent undefined undefined",
+    "textContains foobar foo",
+    "textContains bar foo",
+    "textAbsent bar foo",
+    "textAbsent foo foo",
+    "jsonExists {\"x\":null} undefined",
+    "jsonExists {} undefined",
+    "jsonEquals {\"x\":null} null",
+    "jsonEquals {\"x\":0} false",
+    "jsonEquals {\"x\":0} 0",
+    "jsonEquals {\"x\":\"\"} ",
+    "jsonEquals {\"x\":[true]} true",
+    "jsonEquals {\"a/b\":true} true",
+    "jsonEquals { true",
+    "jsonEquals undefined true",
+    "configuration {\"x\":false} [object Object]",
+    "configuration {\"x\":false} [object Object]",
+    "unchanged a undefined",
+    "jsonExists [] undefined",
+    "jsonExists {\"x\":1,\"x\":2} undefined",
+    "textAbsent null a",
+    "unmapped",
+    "changed",
+    "regression",
+    "resolved",
+    "lost",
+    "persistent",
+    "failure dominates",
+    "Supported claim",
+    "Contradicted claim",
+    "Insufficient evidence",
+    "Stale claim",
+    "Unsupported claim format",
+    "no claim",
+    "../bad",
+    "/root",
+    "a\\b",
+    "a/./b",
+    ".git/config",
+    "unknown",
+    "pointer",
+    "escaped duplicate",
+    "duplicate id",
+    "deny wins",
+    "protected",
+    "rename",
+    "CSV injection",
+    "trial count",
+    "syntax false approvals",
+    "engine accuracy",
+    "matched accuracy",
+    "repeatability",
+    "operational errors",
+    "zero denominator"
+  ],
+  "metrics": [
+    {
+      "arm": "Syntax",
+      "accuracy": 0.375,
+      "falseApproval": 0.8333333333333334,
+      "falseBlock": 0,
+      "precision": 1,
+      "recall": 0.16666666666666666,
+      "errors": 0,
+      "disagreements": 0
+    },
+    {
+      "arm": "DecisionTrace",
+      "accuracy": 1,
+      "falseApproval": 0,
+      "falseBlock": 0,
+      "precision": 1,
+      "recall": 1,
+      "errors": 0,
+      "disagreements": 0
+    },
+    {
+      "arm": "Matched",
+      "accuracy": 1,
+      "falseApproval": 0,
+      "falseBlock": 0,
+      "precision": 1,
+      "recall": 1,
+      "errors": 0,
+      "disagreements": 0
+    }
+  ],
+  "scenarios": [
+    {
+      "source": "Synthetic in-memory sample. No Git commits or agent integrations.",
+      "rows": [
+        {
+          "id": "Theme",
+          "status": "Verified",
+          "old": "Failed",
+          "trend": "Resolved",
+          "checks": [
+            {
+              "type": "jsonEquals",
+              "path": "settings.json",
+              "before": {
+                "status": "Failed",
+                "reason": "Value or type differs. Review setting."
+              },
+              "after": {
+                "status": "Verified",
+                "reason": "Field satisfies assertion"
+              }
+            }
+          ],
+          "audit": "Supported claim"
+        },
+        {
+          "id": "Login",
+          "status": "Failed",
+          "old": "Verified",
+          "trend": "Regression",
+          "checks": [
+            {
+              "type": "jsonEquals",
+              "path": "settings.json",
+              "before": {
+                "status": "Verified",
+                "reason": "Field satisfies assertion"
+              },
+              "after": {
+                "status": "Failed",
+                "reason": "Value or type differs. Review setting."
+              }
+            }
+          ],
+          "audit": "Contradicted claim"
+        },
+        {
+          "id": "Debug",
+          "status": "Failed",
+          "old": "Verified",
+          "trend": "Regression",
+          "checks": [
+            {
+              "type": "jsonEquals",
+              "path": "settings.json",
+              "before": {
+                "status": "Verified",
+                "reason": "Field satisfies assertion"
+              },
+              "after": {
+                "status": "Failed",
+                "reason": "Field missing"
+              }
+            }
+          ],
+          "audit": "Contradicted claim"
+        },
+        {
+          "id": "Health",
+          "status": "Unverified",
+          "old": "Verified",
+          "trend": "Lost coverage",
+          "checks": [
+            {
+              "type": "jsonEquals",
+              "path": "health.json",
+              "before": {
+                "status": "Verified",
+                "reason": "Field satisfies assertion"
+              },
+              "after": {
+                "status": "Unverified",
+                "reason": "Invalid or ambiguous JSON. Repair and rerun."
+              }
+            }
+          ],
+          "audit": "Insufficient evidence"
+        }
+      ],
+      "changes": [
+        {
+          "path": "settings.json",
+          "type": "M"
+        },
+        {
+          "path": "health.json",
+          "type": "M"
+        },
+        {
+          "path": ".github/workflows/check.yml",
+          "type": "M"
+        }
+      ],
+      "risks": [
+        {
+          "path": ".github/workflows/check.yml",
+          "reason": "Protected"
+        }
+      ],
+      "decision": "Blocked"
+    },
+    {
+      "source": "Synthetic in-memory sample. No Git commits or agent integrations.",
+      "rows": [
+        {
+          "id": "Theme",
+          "status": "Verified",
+          "old": "Failed",
+          "trend": "Resolved",
+          "checks": [
+            {
+              "type": "jsonEquals",
+              "path": "settings.json",
+              "before": {
+                "status": "Failed",
+                "reason": "Value or type differs. Review setting."
+              },
+              "after": {
+                "status": "Verified",
+                "reason": "Field satisfies assertion"
+              }
+            }
+          ],
+          "audit": "Supported claim"
+        },
+        {
+          "id": "Login",
+          "status": "Verified",
+          "old": "Verified",
+          "trend": "—",
+          "checks": [
+            {
+              "type": "jsonEquals",
+              "path": "settings.json",
+              "before": {
+                "status": "Verified",
+                "reason": "Field satisfies assertion"
+              },
+              "after": {
+                "status": "Verified",
+                "reason": "Field satisfies assertion"
+              }
+            }
+          ],
+          "audit": "Supported claim"
+        },
+        {
+          "id": "Debug",
+          "status": "Verified",
+          "old": "Verified",
+          "trend": "—",
+          "checks": [
+            {
+              "type": "jsonEquals",
+              "path": "settings.json",
+              "before": {
+                "status": "Verified",
+                "reason": "Field satisfies assertion"
+              },
+              "after": {
+                "status": "Verified",
+                "reason": "Field satisfies assertion"
+              }
+            }
+          ],
+          "audit": "Supported claim"
+        },
+        {
+          "id": "Health",
+          "status": "Verified",
+          "old": "Verified",
+          "trend": "—",
+          "checks": [
+            {
+              "type": "jsonEquals",
+              "path": "health.json",
+              "before": {
+                "status": "Verified",
+                "reason": "Field satisfies assertion"
+              },
+              "after": {
+                "status": "Verified",
+                "reason": "Field satisfies assertion"
+              }
+            }
+          ],
+          "audit": "Supported claim"
+        }
+      ],
+      "changes": [
+        {
+          "path": "settings.json",
+          "type": "M"
+        }
+      ],
+      "risks": [],
+      "decision": "Approved"
+    }
+  ]
+}
