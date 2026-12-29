@@ -1,0 +1,50 @@
+name: Verify DecisionTrace
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest -v
+      - run: node tools/test_review.mjs
+      - run: python tools/check_release.py
+      - name: Build and smoke-test extracted Windows app
+        if: runner.os == 'Windows' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          python -m pip install -r requirements-build.txt
+          python tools/build_release.py
+      - name: Keep only the tested Windows package and checksum
+        if: runner.os == 'Windows' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: DecisionTrace-Windows
+          path: |
+            dist/DecisionTrace-Windows-AMD64.zip
+            dist/DecisionTrace-Windows-AMD64.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
