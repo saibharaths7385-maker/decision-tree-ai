@@ -2,11 +2,19 @@
 
 **Every AI Decision Must Be Accountable.**
 
-Stage 6 · Eight local views including the Requirement Evidence Graph, Completion Claim Audit and Benchmark Laboratory.
+Judge preview · Eight local views including the Requirement Evidence Graph, Completion Claim Audit and Benchmark Laboratory.
 
 [Guided demo](docs/04-product/demo-guide.md) · [Lab methodology](docs/04-product/benchmark-methodology.md) · [Limitations](docs/04-product/known-limitations.md) · [Development evidence](docs/evidence/codex-session-log.md)
 
 ![Synthetic review run](docs/evidence/stage4/overview.png)
+
+## Judge access
+
+Start the server below, then open **http://127.0.0.1:8765**. Use **judge** and **trace** or choose **Fill demo details**, then sign in. This public demo selector is not authentication. Use the separate workspace button for trusted clones passed at launch. Sign out from Settings to reload. Never expose this server to a network.
+
+Use the gear for language, light/dark/system appearance, 80–150% text size and an optional microphone input test. The test uses a local meter, requests permission on demand and stops after 30 seconds or on close. It does not transcribe, save or transmit audio. The eight languages cover sign-in, navigation, settings labels and key actions and outcomes. Technical instructions, detailed data and some messages remain English.
+
+[Judge screenshots and test notes](docs/evidence/accessibility/README.md) · [Earlier standalone sample](offline-preview/sample.html) (extract the whole source archive before opening locally). The original Python app at the root is the main product.
 
 ## Quick start
 
@@ -54,6 +62,6 @@ In a Windows terminal run verify.bat from the extracted folder. It uses setup.ba
 
 [Linux validation](docs/evidence/stage5/release.txt) · [Test log](docs/evidence/stage5/tests.txt) · [Browser checks](docs/evidence/stage5/browser.txt). Windows execution and native junction testing remain pending. Use trusted local clones. Directory identity checks cannot guarantee protection against concurrent local filesystem manipulation.
 
-## Stage 6 · Benchmark Laboratory
+## Judge preview · Benchmark Laboratory
 
 Select Settings or Release. Each button starts 48 isolated trials. Download JSON and CSV before switching suites. Settings reproduces the original eight cases. Release adds text, file absence, unchanged license and modification policy checks. [Results and reproduction](docs/evidence/stage6/README.md).
