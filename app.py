@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from flask import Flask, request, render_template, Response
 from waitress import create_server
 from contract import require, validate, parse, events, digest, Invalid
-from repository import Repository, MB
+from repository import Repository, MB, local_path
 from engine import evaluate, policy, V, lookup
 import demo, reports, laboratory, audit
 
@@ -49,7 +49,7 @@ def safe(x):
 
 
 def local_database(data):
-    data = Path(data).absolute()
+    data = local_path(data)
     require(
         not data.is_symlink() and not data.is_junction() and data.resolve() == data,
         "Use a regular profile directory",

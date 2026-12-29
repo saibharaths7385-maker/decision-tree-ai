@@ -135,3 +135,27 @@ class LaunchTests(unittest.TestCase):
         (folder / "reviews.sqlite-wal").mkdir()
         with self.assertRaises(Invalid):
             app.local_database(folder)
+
+
+class LocalPathTests(unittest.TestCase):
+    def test_parent_reference(self):
+        from repository import local_path
+        with self.assertRaises(Invalid):
+            local_path("folder/../another")
+
+    def test_junction_parent_windows(self):
+        import os
+        if os.name != "nt":
+            self.skipTest("Native Windows junction")
+        import _winapi
+        import tempfile
+        from pathlib import Path
+        from repository import local_path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            target = root / "target"
+            target.mkdir()
+            link = root / "alias"
+            _winapi.CreateJunction(str(target), str(link))
+            with self.assertRaises(Invalid):
+                local_path(link / "child")

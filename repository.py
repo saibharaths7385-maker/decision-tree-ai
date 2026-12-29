@@ -91,9 +91,29 @@ def reconcile(trees, changes):
     require(reported == expected, "Incomplete Git change list. Review blocked.")
 
 
+def local_path(folder):
+    """Expand Windows short names only after rejecting linked path components."""
+    raw = Path(folder).absolute()
+    require(not str(raw).startswith(("//", "\\\\")), "Use a local path")
+    require(".." not in raw.parts, "Use a normalized local path")
+    if os.name == "nt":
+        import stat
+        for component in (raw, *raw.parents):
+            try:
+                attrs = component.lstat().st_file_attributes
+            except FileNotFoundError:
+                continue
+            require(not attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT,
+                    "Use a local directory without links or junctions")
+        resolved = raw.resolve()
+        require(not str(resolved).startswith("\\\\"), "Use a local path")
+        return resolved
+    return raw
+
+
 class Repository:
     def __init__(self, root):
-        self.root = Path(root).absolute()
+        self.root = local_path(root)
         g = self.root / ".git"
         require(
             not str(self.root).startswith(("//", "\\\\"))
@@ -125,14 +145,14 @@ class Repository:
         require(
             b"extensions.partialclone"
             not in git(
-                root, "config", "--local", "--no-includes", "--name-only", "--list"
+                self.root, "config", "--local", "--no-includes", "--name-only", "--list"
             )
             .lower()
             .splitlines(),
             "Use a complete clone",
         )
         self.commits = (
-            git(root, "rev-list", "--max-count=50", "HEAD").decode().splitlines()
+            git(self.root, "rev-list", "--max-count=50", "HEAD").decode().splitlines()
         )
         require(self.commits, "Commit a revision first")
         self.cache = {}
