@@ -1,0 +1,18 @@
+✔ reject mismatched or repeated repository (15.649601ms)
+✔ reject mismatched or repeated hash (2.163783ms)
+✔ reject mismatched or repeated base (8.434104ms)
+✔ reject mismatched or repeated id (6.879893ms)
+✔ reject mismatched or repeated rows (36.765669ms)
+✔ compare identical rules and reverse direction (0.581126ms)
+✔ missing evidence remains distinct from failure (24.498241ms)
+✔ claims do not determine verification changes (0.537544ms)
+✔ offline report escapes markup and ignores extra properties (29.193153ms)
+✔ review checklist separates contradictory claims and passing changes (26.652445ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 382.889336

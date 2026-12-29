@@ -16,6 +16,16 @@ Use the gear for language, light/dark/system appearance, 80–150% text size and
 
 [Judge screenshots and test notes](docs/evidence/accessibility/README.md) · [Earlier standalone sample](offline-preview/sample.html) (extract the whole source archive before opening locally). The original Python app at the root is the main product.
 
+## Try a complete review
+
+1. Choose A · Unsafe and inspect the supplied claims. Preview the rules and approve the read. Open the evidence graph to see why login regressed.
+2. Return to Overview, select B · Corrected, then preview and approve again. Select **See before and after**. Filter to changed outcomes to find the corrections.
+3. Open **Review brief**. Save a PDF through the print dialog, download a script-free offline HTML brief, or get a Markdown pull-request checklist. These exports use saved aliases. Review anything you plan to share.
+4. In Evidence Pack select **JSON**, then **Check JSON** on the same record. The browser compares your file byte for byte with the saved report. Formatting changes count. The selected file stays in the browser. This does not authenticate the person who produced it.
+5. Compare any two of the last ten reviews with the same repository, baseline and contract. Claims are advisory and can differ independently of check results.
+
+[Comparison example and validation](docs/evidence/review/README.md)
+
 ## Quick start
 
 Install Python 3.12 and a current patched Git on PATH. Extract the ZIP first. On Windows run setup.bat once, then start.bat. To include a trusted local clone run `start.bat "C:\projects\my repo"` from a terminal. The script uses the Python launcher. If py is unavailable use the following commands in an activated virtual environment.
