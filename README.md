@@ -105,3 +105,9 @@ In a Windows terminal run verify.bat from the extracted folder. It uses setup.ba
 ## Judge preview · Benchmark Laboratory
 
 Select Settings or Release. Each button starts 48 isolated trials. Download JSON and CSV before switching suites. Settings reproduces the original eight cases. Release adds text, file absence, unchanged license and modification policy checks. [Results and reproduction](docs/evidence/stage6/README.md).
+
+## Reviewing changes on main
+
+Press Ctrl+K or Cmd+K to find a page or requirement. On Overview, select an outcome to filter the results. Use the review queue to inspect regressions, missing evidence and contradicted claims. After verifying the corrected demo, check the comparison with the earlier run.
+
+Download the [latest source ZIP](https://github.com/saibharaths7385-maker/decision-tree-ai/archive/refs/heads/main.zip) for these controls. Earlier releases and walkthrough media may show the older layout.
