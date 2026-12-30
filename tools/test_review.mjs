@@ -71,3 +71,16 @@ test("findings prioritize regressions and preserve the report",()=>{
  assert.deepEqual(indices("gaps"),[1]);
  assert.equal(JSON.stringify(rows),before);
 });
+
+import {fileFindings} from "../static/review.js";
+test("file view ranks distinct requirements and excludes passing and unmapped checks",()=>{
+  const fail=id=>({id,status:"Failed"});
+  const rows=[
+    {status:"Failed",checks:[fail("C1"),fail("C2"),fail("C2"),fail("C4")]},
+    {status:"Unverified",checks:[{id:"C2",status:"Unverified"},{id:"C3",status:"Verified"}]},
+    {status:"Unverified",checks:[]}
+  ];
+  const groups=fileFindings({rows},rows,["a","b","c",null].map(path=>({path})));
+  assert.deepEqual(groups.map(([path,map])=>[path,map.size]),[["b",2],["a",1]]);
+  assert.equal(groups[0][1].get(1)[0].status,"Unverified");
+});

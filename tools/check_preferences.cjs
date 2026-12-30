@@ -72,6 +72,12 @@ const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
      assert.ok((await p.textContent('.delta')).includes('5 Newly verified'));
    }
    if(scenario==='unsafe'){
+     await click('[data-queue=files]');
+     assert.match(await p.textContent('.file-group summary'),/settings.json · 3 requirements/);
+     assert.equal(await p.locator('.file-group[open] .issue').count(),3);
+     await p.locator('.file-group[open] .issue').first().click();
+     await p.waitForSelector('#pick');
+     await click('nav [data-act=p0]');
      await click('[data-queue=claims]');
      assert.equal(await p.locator('.issue').count(),2);
      await click('[data-queue=gaps]');

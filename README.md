@@ -111,3 +111,5 @@ Select Settings or Release. Each button starts 48 isolated trials. Download JSON
 Press Ctrl+K or Cmd+K to find a page or requirement. On Overview, select an outcome to filter the results. Use the review queue to inspect regressions, missing evidence and contradicted claims. After verifying the corrected demo, check the comparison with the earlier run.
 
 Download the [latest source ZIP](https://github.com/saibharaths7385-maker/decision-tree-ai/archive/refs/heads/main.zip) for these controls. Earlier releases and walkthrough media may show the older layout.
+
+**By file** appears in the Overview findings when unresolved checks have paths. Files with the most distinct affected requirements appear first. Expand a file and select a requirement to inspect its evidence. Unmapped requirements and policy findings remain in the main list.

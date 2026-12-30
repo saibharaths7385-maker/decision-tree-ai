@@ -72,3 +72,21 @@ export function reviewQueue(report, requirements, filter = "open") {
     || rank[a.priority] - rank[b.priority]
     || Number(b.contradicted) - Number(a.contradicted) || a.index - b.index);
 }
+
+// Group only unresolved assertions. Multiple checks can point to one file.
+export function fileFindings(report, requirements, checks) {
+  const groups = new Map();
+  for (const {row, index} of reviewQueue(report, requirements)) {
+    for (const check of row.checks) {
+      if (check.status === "Verified") continue;
+      const position = /^C([1-9]\d*)$/.exec(check.id);
+      const path = position && checks[Number(position[1])-1]?.path;
+      if (!path) continue;
+      if (!groups.has(path)) groups.set(path, new Map());
+      const rows = groups.get(path);
+      if (!rows.has(index)) rows.set(index, []);
+      rows.get(index).push(check);
+    }
+  }
+  return [...groups].sort((a,b)=>b[1].size-a[1].size);
+}

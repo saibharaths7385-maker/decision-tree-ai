@@ -956,3 +956,6 @@ kbd {font:0.7rem system-ui;border:var(--edge);padding:2px 5px;border-radius:5px;
  .review-grid {gap:12px}
  .review-grid .focus-panel {order:2}
 }
+.file-group {margin:10px 0;border:var(--edge);border-radius:10px;padding:0 10px}
+.file-group summary {padding:12px 0;cursor:pointer;color:var(--accent);overflow-wrap:anywhere}
+.file-group summary code {font-weight:700}

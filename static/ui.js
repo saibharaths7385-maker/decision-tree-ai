@@ -1,4 +1,4 @@
-import {transitions,comparable,comparison,brief,standalone,handoff,reviewQueue} from "./review.js";
+import {transitions,comparable,comparison,brief,standalone,handoff,reviewQueue,fileFindings} from "./review.js";
 import {setup, translate, statusText, phrase, tech} from "./preferences.js";
 const $ = (q) => document.querySelector(q),
   area = $("section"),
@@ -299,7 +299,20 @@ async function draftChecks(){
     "</pre><p>Existing rules and file permissions are preserved. Saving invalidates any pending approval.</p>"+
     btn(phrase(13),"acceptDraft","primary");
 }
+function fileQueue(){
+  const groups=fileFindings(run,c.requirements,c.checks);
+  return '<p>Unresolved checks grouped by contract path. Checks without a file stay in the main list.</p>'+
+    groups.map(([path,rows],i)=>
+      '<details class="file-group" '+(i===0?'open':'')+'><summary><code>'+esc(path)+
+      '</code> · '+rows.size+' '+(rows.size===1?'requirement':'requirements')+'</summary>'+
+      [...rows].map(([index,checks])=>
+        '<button class="issue" data-act="graph'+index+'"><span aria-hidden="true">↳</span><span><b>'+
+        esc(c.requirements[index].title)+'</b>'+
+        checks.map(x=>'<small>'+esc([x.id,statusText(x.status),x.reason].join(" · "))+'</small>').join("")+
+        '</span><span aria-hidden="true">→</span></button>').join("")+'</details>').join("");
+}
 function queueRows(filter="open"){
+  if(filter==="files")return fileQueue();
   const rows=reviewQueue(run,c.requirements,filter);
   const policy=filter==="open" ? run.risks.map(risk=>
     '<button class="issue" data-act="p5"><span class="severity danger">!</span><span><b>'+
@@ -334,11 +347,13 @@ function approvedPanel(){
 function focusPanel(){
   if(run.gate==="Approved")return approvedPanel();
   const filters=[["open",tech(47)],["regressions",tech(48)],["gaps",statusText("Unverified")],["claims",tech(49)]];
+  const fileCount=fileFindings(run,c.requirements,c.checks).length;
+  if(fileCount) filters.push(["files","By file"]);
   return '<div class="card focus-panel"><div class="flex between"><h2>'+tech(2)+'</h2>'+
     btn(tech(1)+" →","audit","link")+'</div>'+
     '<div class="queue-tabs" role="group" aria-label="Filter findings">'+
     filters.map(([id,label])=>'<button data-queue="'+id+'" aria-pressed="'+(id==="open")+'">'+label+
-      ' <b>'+(reviewQueue(run,c.requirements,id).length+(id==="open"?run.risks.length:0))+'</b></button>').join("")+
+      ' <b>'+(id==="files"?fileCount:reviewQueue(run,c.requirements,id).length+(id==="open"?run.risks.length:0))+'</b></button>').join("")+
     '</div><div id="queueRows" aria-live="polite">'+queueRows()+'</div></div>';
 }
 function launchPanel(){
