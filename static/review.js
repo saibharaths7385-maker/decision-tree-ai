@@ -56,3 +56,19 @@ export function handoff(r){
   }
   return lines.concat(["",r.limitations]).join("\n");
 }
+
+// Triage changes display order only. Never change report rows or gate decisions.
+export function reviewQueue(report, requirements, filter = "open") {
+  const rank = {High: 0, Normal: 1, Low: 2};
+  return report.rows.map((row, index) => ({
+    row, index, priority: requirements[index].priority || "Normal",
+    contradicted: row.audit?.result === "Contradicted claim"
+  })).filter(({row, contradicted}) => {
+    if (filter === "claims") return contradicted;
+    if (filter === "gaps") return row.status === "Unverified";
+    if (filter === "regressions") return row.trend === "Regression";
+    return row.status !== "Verified";
+  }).sort((a,b) => Number(b.row.trend === "Regression") - Number(a.row.trend === "Regression")
+    || rank[a.priority] - rank[b.priority]
+    || Number(b.contradicted) - Number(a.contradicted) || a.index - b.index);
+}
