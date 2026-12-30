@@ -8,7 +8,11 @@ Judge preview · Eight local views including the Requirement Evidence Graph, Com
 
 [Download Windows x64](https://github.com/saibharaths7385-maker/decision-tree-ai/releases/download/v0.9.0/DecisionTrace-Windows-AMD64.zip) · [70-second walkthrough](docs/judge/walkthrough.mp4) · [Pitch deck](docs/judge/DecisionTrace-AI.pdf) · [Testing evidence](docs/evidence/preview/README.md)
 
-![Before and after using the same baseline and rules](docs/judge/comparison.png)
+![Review findings from the unsafe synthetic commit](docs/evidence/frontend/unsafe.png)
+
+**Find a requirement** with Ctrl+K or Command+K, then press Enter. Use the findings filters to isolate regressions, evidence gaps or contradicted claims. Select a status alongside the coverage chart to jump to matching results. After a correction, the dashboard highlights newly verified requirements from the most recent comparable review.
+
+[Approved review](docs/evidence/frontend/corrected.png) · [Mobile layout](docs/evidence/frontend/mobile.png) · [Frontend validation](docs/evidence/frontend/README.md)
 
 [Project summary](docs/judge/submission.md) · [Live pull-request validation](docs/evidence/final-review/README.md) · [Physical device checks](docs/04-product/device-check.md)
 

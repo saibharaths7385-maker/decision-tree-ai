@@ -1,0 +1,4 @@
+unsafe Blocked
+corrected Approved
+Simulated recognition: reject approval, local-only routing, English and Spanish navigation and missing pack passed
+Browser checks passed
