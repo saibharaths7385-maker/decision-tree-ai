@@ -243,6 +243,23 @@ class Product(unittest.TestCase):
         self.post("forget", approved=True)
         self.assertEqual(self.post("open").json["events"], [])
 
+    def test_review_pdf(self):
+        r=self.verify()
+        data=self.post("report",id=r["id"],format="pdf")
+        self.assertEqual(data.mimetype,"application/pdf")
+        self.assertTrue(data.data.startswith(b"%PDF-1.4"))
+        self.assertIn(r["candidate"].encode(),data.data)
+        self.assertNotIn(b"settings.json",data.data)
+        self.assertNotIn(b"private marker",data.data)
+        self.assertEqual(self.post("report",repo="other",id=r["id"],format="pdf").status_code,422)
+
+    def test_older_cursor(self):
+        first=self.verify()
+        second=self.verify()
+        older=self.post("older",before=second["id"]).json["history"]
+        self.assertEqual([r["id"] for r in older],[first["id"]])
+        self.assertEqual(self.post("older",repo="other",before=second["id"]).status_code,422)
+
     def test_report_boundaries(self):
         r = self.verify()
         for ext in ["json", "md"]:

@@ -39,3 +39,23 @@ class DraftTests(unittest.TestCase):
         second=propose(first,'b must exist')
         self.assertEqual(second["checks"][1]["id"],"Rule-2")
         self.assertEqual(len(first["checks"]),1)
+
+
+class Alternatives(unittest.TestCase):
+    def test_aliases(self):
+        for source, canonical in [
+            ("Require file guide.md","guide.md must exist"),
+            ("Forbid file log.txt","log.txt must be absent"),
+            ("Keep LICENSE unchanged","LICENSE must remain unchanged"),
+            ('Ensure a contains "Yes"','a must contain "Yes"'),
+            ('Ensure a excludes "NO"','a must not contain "NO"'),
+            ("Require /ready in health.json","health.json /ready must exist"),
+            ("Set /debug in a.json to false","a.json /debug must equal false"),
+        ]:
+            with self.subTest(source=source):
+                self.assertEqual(propose(EMPTY,source)["checks"],propose(EMPTY,canonical)["checks"])
+
+    def test_alias_restrictions(self):
+        for source in ["Require file ../bad","Set /debug in a.json to {}","Ensure a excludes nothing"]:
+            with self.assertRaises(Invalid):
+                propose(EMPTY,source)

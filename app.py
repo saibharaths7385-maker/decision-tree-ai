@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from flask import Flask, request, render_template, Response
 from waitress import create_server
 from contract import require, validate, parse, events, digest, Invalid
-from repository import Repository, MB, local_path
+from repository import import_links, Repository, MB, local_path
 from engine import evaluate, policy, V, lookup
 import supplied
 import demo, reports, laboratory, audit, draft
@@ -193,6 +193,7 @@ def create(roots, dbfile, port=8765, guided=False):
                     "forget",
                     "restore",
                     "report",
+                    "older",
                     "open",
                     "save",
                     "clear",
@@ -209,11 +210,21 @@ def create(roots, dbfile, port=8765, guided=False):
                 identity(roots[key]) == approved[key],
                 "Repository replaced. Restart and approve the root again.",
             )
+            if op == "older":
+                require(set(d)=={"repo","before"})
+                cursor = db.execute("select rowid from runs where repo=? and id=?", (key,d["before"])).fetchone()
+                require(cursor, "History changed. Reload the workspace.")
+                page = db.execute("select report from runs where repo=? and rowid<? order by rowid desc limit 10",
+                                  (key,cursor[0])).fetchall()
+                return dict(history=[parse(row[0]) for row in page])
             if op == "report":
                 row = db.execute(
                     "select report from runs where repo=? and id=?", (key, d["id"])
                 ).fetchone()
                 require(row, "No completed run")
+                if d["format"] == "pdf":
+                    return Response(reports.pdf(parse(row[0])), mimetype="application/pdf",
+                                    headers={"Content-Disposition":"attachment; filename=review.pdf"})
                 if d["format"] == "zip":
                     buf = io.BytesIO()
                     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
@@ -466,6 +477,7 @@ def create(roots, dbfile, port=8765, guided=False):
                     for result in {r["audit"]["result"] for r in rows}
                 },
                 suppliedClaims=len(claims),
+                inferredImports=import_links(repo,c["checks"],changes),
                 rows=rows,
                 risks=issues,
                 agents=agents,

@@ -354,3 +354,14 @@ class Workflow(unittest.TestCase):
         self.ctx["candidate"] = self.ctx["base"]
         r = self.post("run", **self.approve()).json
         self.assertEqual("Persistent failure", r["rows"][0]["trend"])
+
+class ImportHints(unittest.TestCase):
+    def test_direct_imports(self):
+        from repository import import_links
+        self.trees=[{},{"app.py":("100644","a"),"ui/main.js":("100644","b")}]
+        self.cache={"a":"from api.repo import rule","b":"import {x} from './logic.js';"}
+        checks=[{"path":"app.py"},{"path":"ui/main.js"}]
+        changes=[{"paths":["ui/logic.js"]},{"paths":["api/repo.py"]}]
+        self.assertEqual(import_links(self,checks,changes),[dict(check="C1",file="F2"),dict(check="C2",file="F1")])
+        self.cache={}
+        self.assertEqual(import_links(self,checks,changes),[])
