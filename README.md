@@ -6,9 +6,20 @@ Judge preview · Eight local views including the Requirement Evidence Graph, Com
 
 [Guided demo](docs/04-product/demo-guide.md) · [Lab methodology](docs/04-product/benchmark-methodology.md) · [Limitations](docs/04-product/known-limitations.md) · [Development evidence](docs/evidence/codex-session-log.md)
 
-[Download Windows x64](https://github.com/saibharaths7385-maker/decision-tree-ai/releases/download/v0.10.0/DecisionTrace-Windows-AMD64.zip) · [70-second walkthrough](docs/judge/sprint/walkthrough.mp4) · [Pitch deck](docs/judge/sprint/Pitch.pdf) · [Testing evidence](docs/evidence/sprint/README.md)
+[Download Windows x64](https://github.com/saibharaths7385-maker/decision-tree-ai/releases/download/v0.11.0/DecisionTrace-Windows-AMD64.zip) · [70-second walkthrough](docs/judge/sprint/walkthrough.mp4) · [Pitch deck](docs/judge/sprint/Pitch.pdf) · [Testing evidence](docs/evidence/sprint/README.md)
 
-![Review findings from the unsafe synthetic commit](docs/evidence/sprint/judge5.png)
+![Review findings from the unsafe synthetic commit](docs/evidence/access11/judge5.png)
+
+## New in the 0.11 preview
+
+- Compare supplied agent metadata for two reviews under the same contract and baseline. Expand the revision timeline or download a one-click PDF summary from Evidence Pack.
+- Launch with multiple trusted repository paths to switch workspaces. View requirement mapping coverage and optional inferred Python or JavaScript import links. Inferred links never grant a pass.
+- Try **Require file guide.md**, **Forbid file debug.log**, **Keep LICENSE unchanged**, **Set /debug in settings.json to false**, **Require /login in settings.json**, **Ensure README.md contains "Setup"** or **Ensure README.md excludes "TODO"**. Review the draft before accepting it.
+- The language selector now includes Malayalam, Marathi, Bengali, Gujarati, Punjabi, Portuguese, Japanese, Korean, Simplified Chinese and Arabic. Use Offline help for a local guide. The expanded catalogs keep some technical vocabulary and detailed explanations in English.
+
+[Validation and limits](docs/evidence/access11/README.md) · [Optional VS Code viewer](tools/vscode/README.md) · [PDF example](docs/evidence/access11/summary.pdf)
+
+The linked presentation, completion report and video document the earlier 0.10 sprint.
 
 **Find a requirement** with Ctrl+K or Command+K, then press Enter. Use the findings filters to isolate regressions, evidence gaps or contradicted claims. Select a status alongside the coverage chart to jump to matching results. After a correction, the dashboard highlights newly verified requirements from the most recent comparable review.
 
@@ -71,7 +82,7 @@ Pull requests to main run tests on Windows and Ubuntu. A separate read-only revi
 
 Start the server below, then open **http://127.0.0.1:8765**. Use **judge** and **trace** or choose **Fill demo details**, then sign in. This public demo selector is not authentication. Use the separate workspace button for trusted clones passed at launch. Sign out from Settings to reload. Never expose this server to a network.
 
-Use the gear for language, light/dark/system appearance, 80–150% text size and an optional microphone input test. The test uses a local meter, requests permission on demand and stops after 30 seconds or on close. It does not transcribe, save or transmit audio. The eight languages cover sign-in, navigation, settings labels and key actions and outcomes. Technical instructions, detailed data and some messages remain English.
+Use the gear for language, light/dark/system appearance, 80–150% text size and an optional microphone input test. The test uses a local meter, requests permission on demand and stops after 30 seconds or on close. It does not transcribe, save or transmit audio. The 18 interface languages cover sign-in, navigation, settings labels and key actions and outcomes. Technical instructions, detailed data and some messages remain English.
 
 [Judge screenshots and test notes](docs/evidence/accessibility/README.md) · [Earlier standalone sample](offline-preview/sample.html) (extract the whole source archive before opening locally). The original Python app at the root is the main product.
 
@@ -110,7 +121,7 @@ This is an example only. Add a matching full candidate hash in commit for report
 
 - Use developer-owned regular clones with trusted Git configuration. No arbitrary shell execution or checkout. This is not a sandbox for hostile Git metadata. Linked worktrees, alternate object stores and ambiguous Windows paths are unsupported.
 - On port conflicts use `python app.py --port 8770` and the matching numeric loopback URL. Reload after restarts or stale approvals. One synchronous review runs at a time. If a check exceeds its budget, reduce input size. Text must be UTF-8 without NUL bytes.
-- Latest contract and review history persist unencrypted in .decisiontrace/reviews.sqlite under LOCALAPPDATA or the home directory. Demo commits are recreated at startup. History shows the latest ten runs. Opt-in event persistence retains sanitized metadata. Clear events removes saved observations. Exact repeats compare assertion definitions and reason codes within a repository. Historical runs never prove new revisions.
+- Latest contract and review history persist unencrypted in .decisiontrace/reviews.sqlite under LOCALAPPDATA or the home directory. Demo commits are recreated at startup. Evidence Pack loads ten reviews at a time up to fifty. Opt-in event persistence retains sanitized metadata. Clear events removes saved observations. Exact repeats compare assertion definitions and reason codes within a repository. Historical runs never prove new revisions.
 - Run `python -m unittest -v` and `python tools/timing.py` for tests and an isolated 100-file timing probe. Optional memory sampling uses python -m pip install psutil before launching. The Windows runner tested both source and the packaged executable. Physical desktop validation is pending.
 
 ## Design history

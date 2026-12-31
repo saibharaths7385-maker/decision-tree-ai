@@ -1,0 +1,60 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1789 >>
+stream
+BT /F 16 Tf 32 750 Td 0.2 0.15 0.6 rg (DecisionTrace AI  /  Review evidence   1 of 1) Tj 0.1 0.13 0.24 rg /F 9 Tf 15 TL 0 -14 Td
+T* (Review 1ee2e81873eaafb43a8f   /   2026-12-31T22:40:14.755208+00:00) Tj
+T* (Repository demo   /   Approved) Tj
+T* (Base       ec733b6b8471cf71c8eb06a7ee5d1ce2b14c0226) Tj
+T* (Candidate  b928768d92537300627197b9e2b80010a609a7eb) Tj
+T* (Contract   43a30cc5dceb5675862e6034cd71129c8cbc06584704c24e95ff76fc9c1f3250) Tj
+T* (Elapsed 83.66 ms   /   0 policy findings) Tj
+T* (Requirement    Baseline to candidate    /    Change    /    Supplied claim) Tj
+T* (R1  Failed to Verified / Resolved / Supported claim) Tj
+T* (    C1 jsonEquals   Verified   Typed value matched) Tj
+T* (R2  Verified to Verified / - / Supported claim) Tj
+T* (    C2 jsonEquals   Verified   Typed value matched) Tj
+T* (R3  Failed to Verified / Resolved / No claim supplied) Tj
+T* (    C3 fileExists   Verified   Regular file present) Tj
+T* (R4  Verified to Verified / - / Supported claim) Tj
+T* (    C4 jsonEquals   Verified   Typed value matched) Tj
+T* (R5  Verified to Verified / - / Supported claim) Tj
+T* (    C5 jsonExists   Verified   Field present) Tj
+T* (R6  Failed to Verified / Resolved / No claim supplied) Tj
+T* (    C6 fileAbsent   Verified   File absent) Tj
+T* (R7  Verified to Verified / - / No claim supplied) Tj
+T* (    C7 jsonExists   Verified   Field present) Tj
+T* (R8  Failed to Verified / Resolved / No claim supplied) Tj
+T* (    C8 textContains   Verified   Literal rule satisfied) Tj
+T* (R9  Verified to Verified / - / No claim supplied) Tj
+T* (    C9 jsonEquals   Verified   Typed value matched) Tj
+T* (Committed evidence only. Claims are advisory. No certification of software safety.) Tj
+T* (Review aliases follow contract order. See JSON for full evidence.) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000183 00000 n 
+0000000308 00000 n 
+trailer
+<< /Root 1 0 R /Size 6 >>
+startxref
+2148
+%%EOF
