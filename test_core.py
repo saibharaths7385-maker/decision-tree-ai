@@ -207,6 +207,16 @@ class Workflow(unittest.TestCase):
         self.assertEqual(200, p.status_code, p.text)
         return dict(self.ctx, approval=p.json["approval"], approved=True)
 
+    def test_purge_reviews(self):
+        self.post("run", **self.approve())
+        data=dict(hash=self.ctx["hash"],approved=True)
+        self.assertNotEqual(200,self.post("purge",hash=data["hash"]).status_code)
+        self.assertEqual(len(self.post("open").json["history"]),1)
+        pending=self.approve()
+        self.assertEqual(200,self.post("purge",**data).status_code)
+        self.assertNotEqual(200,self.post("run",**pending).status_code)
+        self.assertEqual(self.post("open").json["history"],[])
+
     def test_workflow(self):
         r = self.post("run", **self.approve()).json
         self.assertEqual("Blocked", r["gate"])

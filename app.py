@@ -8,6 +8,7 @@ from waitress import create_server
 from contract import require, validate, parse, events, digest, Invalid
 from repository import Repository, MB, local_path
 from engine import evaluate, policy, V, lookup
+import supplied
 import demo, reports, laboratory, audit, draft
 
 
@@ -187,6 +188,8 @@ def create(roots, dbfile, port=8765, guided=False):
                 in (
                     "draft",
                     "claims",
+                    "supplied",
+                    "purge",
                     "forget",
                     "restore",
                     "report",
@@ -246,6 +249,17 @@ def create(roots, dbfile, port=8765, guided=False):
                 require(key == "demo" and guided and d.get("approved") is True)
                 with db:
                     db.execute("delete from contracts where repo=?", (key,))
+                pending.clear()
+                return dict(ok=True)
+            if op == "supplied":
+                require(set(d) == {"repo", "candidate", "raw"})
+                return supplied.summarize(d["raw"], d["candidate"])
+            if op == "purge":
+                require(set(d) == {"repo", "approved", "hash"} and d["approved"] is True and d["hash"] == h)
+                with db:
+                    db.execute("delete from runs where repo=?", (key,))
+                    db.execute("delete from failures where repo=?", (key,))
+                    db.execute("delete from occurrences where repo=?", (key,))
                 pending.clear()
                 return dict(ok=True)
             if op == "forget":
