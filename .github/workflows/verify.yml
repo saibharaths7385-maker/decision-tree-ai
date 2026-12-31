@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish the tested Windows judge preview v0.10.0
+        description: Publish the tested Windows judge preview v0.11.0
         required: true
         type: boolean
         default: false
@@ -38,6 +38,7 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest -v
       - run: node tools/test_review.mjs
+      - run: node tools/test_extension.cjs
       - run: python tools/check_release.py
       - name: Build and smoke-test extracted Windows app
         if: runner.os == 'Windows' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -111,7 +112,7 @@ jobs:
         run: |
           set -eu
           sha256sum -c DecisionTrace-Windows-AMD64.zip.sha256
-          gh release create v0.10.0 DecisionTrace-Windows-AMD64.zip DecisionTrace-Windows-AMD64.zip.sha256 \
+          gh release create v0.11.0 DecisionTrace-Windows-AMD64.zip DecisionTrace-Windows-AMD64.zip.sha256 \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "DecisionTrace AI · Judge preview 0.10.0" \
-            --notes "Unsigned Windows x64 preview. Install Git for Windows, extract the entire ZIP, and run DecisionTrace.exe. Use judge / trace for the synthetic demo. Use only trusted local clones. The local demo selector is not authentication."
+            --title "DecisionTrace AI · Judge preview 0.11.0" \
+            --notes "Unsigned Windows x64 preview with PDF export, 18 interface locales and a longer timeline. Install Git for Windows, extract the entire ZIP, and run DecisionTrace.exe. Use judge / trace for the synthetic demo. Use only trusted local clones. The local demo selector is not authentication."
