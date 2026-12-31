@@ -6,9 +6,9 @@ Judge preview · Eight local views including the Requirement Evidence Graph, Com
 
 [Guided demo](docs/04-product/demo-guide.md) · [Lab methodology](docs/04-product/benchmark-methodology.md) · [Limitations](docs/04-product/known-limitations.md) · [Development evidence](docs/evidence/codex-session-log.md)
 
-[Download Windows x64](https://github.com/saibharaths7385-maker/decision-tree-ai/releases/download/v0.9.0/DecisionTrace-Windows-AMD64.zip) · [70-second walkthrough](docs/judge/walkthrough.mp4) · [Pitch deck](docs/judge/DecisionTrace-AI.pdf) · [Testing evidence](docs/evidence/preview/README.md)
+[Download Windows x64](https://github.com/saibharaths7385-maker/decision-tree-ai/releases/download/v0.10.0/DecisionTrace-Windows-AMD64.zip) · [70-second walkthrough](docs/judge/sprint/walkthrough.mp4) · [Pitch deck](docs/judge/sprint/Pitch.pdf) · [Testing evidence](docs/evidence/sprint/README.md)
 
-![Review findings from the unsafe synthetic commit](docs/evidence/frontend/unsafe.png)
+![Review findings from the unsafe synthetic commit](docs/evidence/sprint/judge5.png)
 
 **Find a requirement** with Ctrl+K or Command+K, then press Enter. Use the findings filters to isolate regressions, evidence gaps or contradicted claims. Select a status alongside the coverage chart to jump to matching results. After a correction, the dashboard highlights newly verified requirements from the most recent comparable review.
 
@@ -16,7 +16,36 @@ Judge preview · Eight local views including the Requirement Evidence Graph, Com
 
 [Project summary](docs/judge/submission.md) · [Live pull-request validation](docs/evidence/final-review/README.md) · [Physical device checks](docs/04-product/device-check.md)
 
-The pinned v0.9.0 download predates the additional technical translations in PR 1. Use the latest successful Windows artifact below or build from main for those changes.
+Select **Start Judge Demo** to inspect the claims, preview the unsafe commit and approve a read. Follow the graph to the suggested correction. Approve the corrected review separately and download the result. This is a synthetic scenario. The public demo login does not authenticate users.
+
+[Completion report](docs/judge/sprint/Completion.pdf) · [Presenter guide](docs/judge/sprint/README.md) · [Evidence index](docs/evidence/sprint/README.md) · [Release checks](https://github.com/saibharaths7385-maker/decision-tree-ai/actions/runs/53043862086)
+
+## How a decision is made
+
+```mermaid
+flowchart LR
+  A[Git snapshots] --> B[Preview]
+  C[Requirement contract] --> B
+  B --> D[One-use approval]
+  D --> E[Rule and policy checks]
+  E --> F[SQLite review]
+  F --> G[Evidence graph and exports]
+  H[Supplied claims] --> I[Claim comparison]
+  E --> I
+```
+
+The [new 72-trial evaluation](docs/evidence/sprint/results.json) compared the same synthetic commits twice in opposite workflow order. Syntax checks reached 33.33% accuracy. DecisionTrace and equivalent matched checks reached 100%. Matched checks ran faster. These results apply to the selected cases only.
+
+## Evidence Pack and replay
+
+Choose a reference review to filter the ten most recent local runs by baseline, contract, date, requirement alias and status. Replay from Overview loads saved revisions and requests fresh approval. The comparison excludes claims, timing and historical counters. Missing evidence cannot prove reproduction. Delete review history removes saved reviews and failure records for this repository. Export first.
+
+For advisory test counts, use a sanitized JSON envelope with the full selected candidate hash in revision, a format and a report. For ci, report is an array of passed, failed, skipped or error strings. For pytest, supply an object with a tests array of outcome objects. For junit, supply a plain XML string without directives, DTDs, comments or declarations. At most 256 KiB and 2,000 cases. This counts individual cases only. It cannot detect omitted tests, authenticate a source or change a verdict.
+
+```json
+{"revision":"<full candidate hash>","format":"ci","report":["passed","failed"]}
+```
+
 
 ## Portable Windows package
 
@@ -100,7 +129,7 @@ The [interactive dashboard](docs/02-design/ui-design.md) is required for release
 
 In a Windows terminal run verify.bat from the extracted folder. It uses setup.bat if the virtual environment is missing. Elsewhere, after installing dependencies, run `python -m unittest -v` followed by `python tools/check_release.py`. The second command recalculates archived metrics, runs a temporary loopback server in an isolated profile, checks both demo gates and JSON reports, and attempts approval replay. Use --archive-only to skip live checks.
 
-[Linux validation](docs/evidence/stage5/release.txt) · [Test log](docs/evidence/stage5/tests.txt) · [Browser checks](docs/evidence/stage5/browser.txt). Windows execution and native junction checks subsequently passed in [the judge preview](docs/evidence/preview/README.md). Use trusted local clones. Directory identity checks cannot guarantee protection against concurrent local filesystem manipulation.
+[Linux validation](docs/evidence/stage5/release.txt) · [Test log](docs/evidence/stage5/tests.txt) · [Browser checks](docs/evidence/stage5/browser.txt). Windows execution and native junction checks subsequently passed in [the judge preview](docs/evidence/sprint/README.md). Use trusted local clones. Directory identity checks cannot guarantee protection against concurrent local filesystem manipulation.
 
 ## Judge preview · Benchmark Laboratory
 

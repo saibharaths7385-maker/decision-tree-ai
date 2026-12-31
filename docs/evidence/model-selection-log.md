@@ -29,3 +29,5 @@ Codex model and effort require manual confirmation. Local Python, Git and browse
 2026-12-29 UTC · Preview release. Model selector and reasoning effort require manual confirmation. The product uses deterministic local assertions and a fixed statement grammar. No model API is required.
 
 2026-12-29 UTC · PR 1. Runtime model and effort settings not exposed for independent confirmation. Deterministic checks and on-device command routing use no mandatory model API.
+
+2026-12-31 UTC · Release sprint. Extra High requested for cross-module review and evidence integrity. Selector and exact runtime identity require manual confirmation. Used deterministic local tests and field comparisons for repeatable checks. No inferred model changes, usage totals or hidden reasoning.

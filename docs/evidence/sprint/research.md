@@ -1,0 +1,13 @@
+# Public documentation review
+
+Accessed 31 December 2026 UTC through public search results. These are documentation comparisons, not head-to-head tests. The project draws on explicit criteria, scoped access and observable outcomes. No external model is needed for the gate.
+
+- [Build with Codex - Activation Guide](https://media.geeksforgeeks.org/auth-dashboard-uploads/main.pdf#page=5) — The activation guide covers access. It does not confirm the deadline, stage names or full scoring rules.
+- [Building security review into your SDLC with Codex Security | OpenAI Developers](https://developers.openai.com/blog/building-security-review-into-your-sdlc-with-codex-security?site_locale=en) — Codex security review identifies potential code issues. A separate contract can make a narrow acceptance rule repeatable.
+- [Evaluation best practices | OpenAI API](https://developers.openai.com/api/docs/guides/evaluation-best-practices?site_locale=en) — Evaluation guidance supports explicit criteria and representative examples. Freeze decisions before testing. Synthetic repeats share inputs.
+- [Connecting GitHub to ChatGPT | OpenAI Help Center](https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt) — GitHub context helps answer repository questions. Keep access explicit. Context alone cannot certify a requirement.
+- [Evaluate Gen AI agents  |  Gemini platform  |  Google Cloud Documentation](https://docs.cloud.google.com/gemini/platform/models/evaluation/agents?hl=en) — Agent evaluation examines trajectories and outcomes. Preserve observed actions separately from file assertions when telemetry is incomplete.
+- [Agentic code review - GitHub Docs](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review?trk=article-ssr-frontend-pulse_little-text-block) — Copilot suggests review fixes. Offer actionable guidance but require a fresh approved read after any correction.
+- [Workflow artifacts - GitHub Docs](https://docs.github.com/en/actions/concepts/workflows-and-actions/workflow-artifacts) — Workflow artifacts carry reports between jobs. Verify the checksum and distinguish temporary artifacts from durable releases.
+- [LLM Observability & Application Tracing (Open Source) - Langfuse](https://langfuse.com/docs/observability/overview) — Tracing records application behavior when instrumented. Imported observations have limited provenance and cannot decide our gate.
+- [Understanding quality gates | SonarQube Cloud | Sonar Documentation](https://docs.sonarsource.com/sonarqube-cloud/standards/managing-quality-gates/introduction-to-quality-gates) — Quality gates apply analysis conditions. Map the local gate to specific reviewer requirements and explain missing evidence.
