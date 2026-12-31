@@ -17,7 +17,7 @@ Judge preview · Eight local views including the Requirement Evidence Graph, Com
 - Try **Require file guide.md**, **Forbid file debug.log**, **Keep LICENSE unchanged**, **Set /debug in settings.json to false**, **Require /login in settings.json**, **Ensure README.md contains "Setup"** or **Ensure README.md excludes "TODO"**. Review the draft before accepting it.
 - The language selector now includes Malayalam, Marathi, Bengali, Gujarati, Punjabi, Portuguese, Japanese, Korean, Simplified Chinese and Arabic. Use Offline help for a local guide. The expanded catalogs keep some technical vocabulary and detailed explanations in English.
 
-[Validation and limits](docs/evidence/access11/README.md) · [Optional VS Code viewer](tools/vscode/README.md) · [PDF example](docs/evidence/access11/summary.pdf)
+[Validation and limits](docs/evidence/access11/README.md) · [VS Code viewer guide](tools/vscode/README.md) · [Download VSIX 0.11.1](https://github.com/saibharaths7385-maker/decision-tree-ai/releases/download/v0.11.0/DecisionTrace-0.11.1.vsix) · [PDF example](docs/evidence/access11/summary.pdf)
 
 The linked presentation, completion report and video document the earlier 0.10 sprint.
 
