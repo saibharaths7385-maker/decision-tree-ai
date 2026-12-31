@@ -167,7 +167,7 @@ const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
  await click('[data-act=acceptDraft]');
  await p.getByText('Draft-1',{exact:true}).waitFor();
  await p.keyboard.press('Alt+1');
- await p.getByText('Contract changed').first().waitFor();
+ await p.getByText('Stale contract').first().waitFor();
  await click('#preferences');await click('#logout');await p.waitForSelector('#welcome[open]');
  // Inject a recognizer test double to check event handling without recording voices.
  await p.addInitScript(()=>{
