@@ -91,6 +91,10 @@ def prepare(root, case, suite="settings"):
             (root / "NOTES.txt").write_text(
                 case.get("notes", "Ready for release"), encoding="utf8"
             )
+        if case.get("renameNotes"):
+            (root / "NOTES.txt").rename(root / "ARCHIVE.txt")
+        if case.get("deleteLicense"):
+            (root / "LICENSE").unlink()
         if case.get("license"):
             (root / "LICENSE").write_bytes(b"altered")
         if case.get("artifact"):
