@@ -1,0 +1,16 @@
+{
+  "name":"decisiontrace-review",
+  "publisher":"decisiontrace-local",
+  "displayName":"DecisionTrace AI Review",
+  "description":"Inspect a local DecisionTrace JSON review and open the loopback dashboard.",
+  "version":"0.11.0",
+  "engines":{"vscode":"^1.85.0"},
+  "main":"./extension.cjs",
+  "categories":["Testing"],
+  "repository":{"type":"git","url":"https://github.com/saibharaths7385-maker/decision-tree-ai.git"},
+  "capabilities":{"untrustedWorkspaces":{"supported":false}},
+  "contributes":{"commands":[
+    {"command":"decisiontrace.dashboard","title":"DecisionTrace: Open Local Dashboard"},
+    {"command":"decisiontrace.summary","title":"DecisionTrace: Inspect Active JSON Review"}
+  ]}
+}
