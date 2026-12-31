@@ -22,9 +22,12 @@ const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
  await shot('entry');
  await click('#fill');await p.fill('#pass','wrong');await click('#entry .primary');
  assert.ok(await p.textContent('#loginError'));
- for(const code of ['hi','kn','ta','te','es','de','fr','en']){
+ for(const code of ['ml','mr','bn','gu','pa','ja','zh','pt','ko','ar','hi','kn','ta','te','es','de','fr','en']){
    await p.selectOption('#welcomeLanguage',code);
    assert.equal(await p.getAttribute('html','lang'),code);
+   assert.equal(await p.getAttribute('html','dir'),code==='ar'?'rtl':'ltr');
+   assert.equal(await p.locator('#guideHelp li').count(),3);
+   if(code==='ar')await shot("arabic");
  }
  async function login(){await click('#fill');await click('#entry .primary');await p.waitForSelector('[data-act=preview]')}
  await login();
@@ -122,6 +125,10 @@ const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
  await click('nav [data-act=p7]');
  const [json]=await Promise.all([p.waitForEvent('download'),click('[data-act=json0]')]);
  const original=fs.readFileSync(await json.path());
+ const [summary]=await Promise.all([p.waitForEvent('download'),click('[data-act=pdf0]')]);
+ const report=fs.readFileSync(await summary.path());
+ assert.ok(report.toString().startsWith("%PDF-1.4"));
+ if(process.env.SHOTS)fs.writeFileSync(path.join(process.env.SHOTS,'summary.pdf'),report);
  await p.setInputFiles('#testFile',{name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({revision:JSON.parse(original).candidate,format:'ci',report:['failed']}))});
  await p.waitForFunction(()=>document.querySelector('#supplied').textContent.includes('1 failed'));
  for(const changed of [false,true]){

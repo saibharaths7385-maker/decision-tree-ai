@@ -1,4 +1,4 @@
-import { languages, words, guideWords, term } from "./languages.js";
+import { help, languages, words, guideWords, term } from "./languages.js";
 const $ = id => document.getElementById(id);
 let locale = localStorage.getItem("language") || "en";
 if (!languages.some(([key])=>key===locale)) locale="en";
@@ -14,7 +14,12 @@ export function statusText(s){
 function applyLanguage(code){
   locale=code;
   labels=words(code);
+  $("guideHelp").replaceChildren(...help[code].split("|").map(text=>{
+    const item=document.createElement("li");item.textContent=text;return item;
+  }));
+  document.querySelectorAll(".explain").forEach(el=>el.textContent=help[code].split("|")[2]);
   document.documentElement.lang=code;
+  document.documentElement.dir=code==="ar"?"rtl":"ltr";
   localStorage.setItem("language",code);
   document.querySelectorAll(".locale").forEach(select=>select.value=code);
   document.querySelectorAll("[data-t]").forEach(node=>node.textContent=labels[node.dataset.t]);
@@ -101,6 +106,10 @@ function audioControls(){
   $("stopMic").onclick=()=>stop();
   $("language").addEventListener("change",()=>stop());
   select.onchange=()=>{if(stream)start()};
+  navigator.mediaDevices?.addEventListener?.("devicechange",()=>{
+    if(stream)stop("Audio devices changed. Recheck the selected microphone.");
+    select.length=1;
+  });
   $("settings").onclose=()=>stop();
   window.addEventListener("pagehide",()=>stop());
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
@@ -110,6 +119,10 @@ export function setup(enter){
     for(const [key,name] of languages)select.add(new Option(name,key));
     select.onchange=()=>applyLanguage(select.value);
   }
+  $("findLanguage").oninput=e=>{
+    const q=e.target.value.toLocaleLowerCase();
+    for(const opt of $("language").options)opt.hidden=!((opt.text+" "+opt.value+" "+new Intl.DisplayNames(["en"],{type:"language"}).of(opt.value)).toLocaleLowerCase().includes(q));
+  };
   applyLanguage(locale);
   const media=matchMedia("(prefers-color-scheme: dark)");
   const palette=$("palette");
@@ -208,7 +221,7 @@ function voiceNavigation(){
     $("stopMic").click();
     stop();
     const attempt=request;
-    const lang={en:"en-US",hi:"hi-IN",ta:"ta-IN",te:"te-IN",kn:"kn-IN",de:"de-DE",es:"es-ES",fr:"fr-FR"}[locale];
+    const lang={en:"en-US",hi:"hi-IN",ta:"ta-IN",te:"te-IN",kn:"kn-IN",de:"de-DE",es:"es-ES",fr:"fr-FR",ml:"ml-IN",mr:"mr-IN",bn:"bn-IN",gu:"gu-IN",pa:"pa-IN",pt:"pt-BR",ja:"ja-JP",ko:"ko-KR",zh:"zh-CN",ar:"ar-SA"}[locale];
     button.disabled=true;
     $("cancelVoice").hidden=false;
     note.textContent="Checking for an installed offline language pack…";
@@ -236,6 +249,10 @@ function voiceNavigation(){
         }
         if(["increase font size","decrease font size"].includes(phrase)){
           $(phrase.startsWith("increase")?"larger":"smaller").click();return;
+        }
+        if(phrase==="show failed requirements"){
+          $("settings").close();
+          document.dispatchEvent(new Event("show-failed"));return;
         }
         if(index<0){note.textContent="No section matched. Say a menu label exactly.";return}
         $("settings").close();

@@ -296,3 +296,38 @@ class Repository:
             )
             self.cache[oid] = data.decode()
         return self.cache[oid]
+
+
+def import_links(repo, checks, changes):
+    """Heuristic direct imports in already cached, approved source blobs only."""
+    import posixpath
+    changed = {p:i for i,m in enumerate(changes) for p in m["paths"]}
+    edges = []
+    budget = 262144
+    for i, check in enumerate(checks):
+        name = check.get("path","")
+        entry = repo.trees[1].get(name)
+        if not entry or not name.endswith((".py",".js",".mjs")):
+            continue
+        body = repo.cache.get(entry[1])
+        if not body or len(body)>min(budget,65536):
+            continue
+        budget -= len(body)
+        targets = set()
+        for line in body.splitlines()[:600]:
+            if len(line)>512:
+                continue
+            if name.endswith(".py"):
+                match = re.match(r"^\s*(?:import|from)\s+([A-Za-z_]\w*(?:\.\w+)*)\b",line)
+                if match:
+                    targets.add(match[1].replace(".","/")+".py")
+            else:
+                match = re.match(r"""^\s*import\s+(?:[^'"]+\s+from\s+)?['"](\.{1,2}/[^'"]+)['"]""",line)
+                if match:
+                    target = posixpath.normpath(posixpath.join(posixpath.dirname(name),match[1]))
+                    targets.update([target,target+".js",target+"/index.js"])
+        for target in sorted(targets.intersection(changed)):
+            edges.append(dict(check=f"C{i+1}",file=f"F{changed[target]+1}"))
+            if len(edges)>=128:
+                return edges
+    return edges

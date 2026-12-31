@@ -9,6 +9,48 @@ const catalog = {
  fr:["Français","Aperçu|Dépôt|Exigences|Décisions|Vérification|Régressions et risques|Banc d’essai|Dossier de preuves|Langue|Paramètres|Thème|Système|Clair|Sombre|Taille du texte|Microphone|Tester le micro|Arrêter|Comparez les modifications de l’IA à vos exigences.|Accès démo|Démo publique. Ne saisissez aucun mot de passe personnel.|Identifiant|Mot de passe|Connexion|Remplir les champs|Déconnexion|Aperçu des contrôles|Approuver et lancer|À risque|Corrigé|Examiner les déclarations|Vérifié|Échec|Non vérifié|Bloqué|Approuvé|Utilisez les identifiants ci-dessus."],
  de:["Deutsch","Übersicht|Repository|Anforderungen|Entscheidungen|Prüfung|Regressionen und Risiken|Vergleichstests|Nachweise|Sprache|Einstellungen|Design|System|Hell|Dunkel|Schriftgröße|Mikrofon|Mikrofon testen|Stopp|KI-Änderungen anhand Ihrer Anforderungen prüfen.|Demo-Zugang|Öffentliche Demo. Kein eigenes Passwort eingeben.|Benutzername|Passwort|Anmelden|Demo-Daten einsetzen|Abmelden|Prüfvorschau|Freigeben und starten|Unsicher|Korrigiert|Aussagen prüfen|Bestätigt|Fehlgeschlagen|Ungeprüft|Blockiert|Freigegeben|Bitte die Demo-Daten verwenden."]
 };
+Object.assign(catalog,{
+  "ml": [
+    "മലയാളം",
+    "അവലോകനം|ശേഖരം|ആവശ്യകതകൾ|തീരുമാന രേഖ|പരിശോധന|പിഴവുകളും അപകടങ്ങളും|മാനദണ്ഡ പരീക്ഷണം|തെളിവുകൾ|ഭാഷ|ക്രമീകരണങ്ങൾ|തീം|സിസ്റ്റം|വെളിച്ചം|ഇരുട്ട്|അക്ഷര വലുപ്പം|മൈക്രോഫോൺ|മൈക്ക് പരിശോധിക്കുക|നിർത്തുക|AI മാറ്റങ്ങൾ പരിശോധിക്കുക.|ഡെമോ പ്രവേശനം|പൊതു മാതൃക. സ്വന്തം പാസ്‌വേഡ് നൽകരുത്.|ഉപയോക്തൃനാമം|പാസ്‌വേഡ്|പ്രവേശിക്കുക|മാതൃക പൂരിപ്പിക്കുക|പുറത്തുകടക്കുക|പരിശോധനയുടെ പ്രിവ്യൂ|അനുവദിച്ച് നടത്തുക|സുരക്ഷിതമല്ല|തിരുത്തി|അവകാശവാദങ്ങൾ കാണുക|സ്ഥിരീകരിച്ചു|പരാജയം|സ്ഥിരീകരിച്ചിട്ടില്ല|തടഞ്ഞു|അംഗീകരിച്ചു|മുകളിലെ വിവരങ്ങൾ ഉപയോഗിക്കുക."
+  ],
+  "mr": [
+    "मराठी",
+    "आढावा|संग्रह|आवश्यकता|निर्णय नोंद|पडताळणी|दोष आणि धोके|तुलना प्रयोगशाळा|पुरावे|भाषा|सेटिंग्ज|थीम|प्रणाली|उजळ|गडद|मजकूर आकार|मायक्रोफोन|मायक्रोफोन तपासा|थांबा|AI बदल तपासा.|डेमो प्रवेश|सार्वजनिक नमुना. वैयक्तिक पासवर्ड वापरू नका.|वापरकर्ता नाव|पासवर्ड|प्रवेश करा|नमुना भरा|बाहेर पडा|पडताळणी पूर्वावलोकन|मंजूर करून चालवा|असुरक्षित|सुधारित|दावे तपासा|पडताळले|अयशस्वी|पडताळले नाही|रोखले|मंजूर|वरील तपशील वापरा."
+  ],
+  "bn": [
+    "বাংলা",
+    "সারাংশ|রিপোজিটরি|প্রয়োজনীয়তা|সিদ্ধান্তের রেকর্ড|যাচাই|ত্রুটি ও ঝুঁকি|তুলনা পরীক্ষা|প্রমাণ|ভাষা|সেটিংস|থিম|সিস্টেম|হালকা|গাঢ়|লেখার আকার|মাইক্রোফোন|মাইক পরীক্ষা|থামুন|AI পরিবর্তন যাচাই করুন।|ডেমো প্রবেশ|প্রকাশ্য নমুনা। ব্যক্তিগত পাসওয়ার্ড দেবেন না।|ব্যবহারকারীর নাম|পাসওয়ার্ড|প্রবেশ করুন|নমুনা পূরণ করুন|প্রস্থান|যাচাইয়ের পূর্বরূপ|অনুমোদন করে চালান|অনিরাপদ|সংশোধিত|দাবি দেখুন|যাচাইকৃত|ব্যর্থ|যাচাই হয়নি|আটকানো হয়েছে|অনুমোদিত|উপরের তথ্য ব্যবহার করুন।"
+  ],
+  "gu": [
+    "ગુજરાતી",
+    "ઝાંખી|રિપોઝિટરી|જરૂરિયાતો|નિર્ણય નોંધ|ચકાસણી|ખામી અને જોખમ|તુલના પરીક્ષણ|પુરાવા|ભાષા|સેટિંગ્સ|થીમ|સિસ્ટમ|આછું|ઘાટું|લખાણનું કદ|માઇક્રોફોન|માઇક તપાસો|રોકો|AI ફેરફારો તપાસો.|ડેમો પ્રવેશ|જાહેર નમૂનો. ખાનગી પાસવર્ડ ન આપો.|વપરાશકર્તા નામ|પાસવર્ડ|પ્રવેશ કરો|નમૂનો ભરો|બહાર નીકળો|ચકાસણી પૂર્વદર્શન|મંજૂર કરીને ચલાવો|અસુરક્ષિત|સુધારેલું|દાવા તપાસો|ચકાસેલું|નિષ્ફળ|ચકાસ્યું નથી|અવરોધિત|મંજૂર|ઉપરની વિગતો વાપરો."
+  ],
+  "pa": [
+    "ਪੰਜਾਬੀ",
+    "ਸੰਖੇਪ|ਰਿਪੋਜ਼ਟਰੀ|ਲੋੜਾਂ|ਫੈਸਲੇ ਦਾ ਰਿਕਾਰਡ|ਪੜਤਾਲ|ਖਾਮੀਆਂ ਅਤੇ ਜੋਖਮ|ਤੁਲਨਾ ਟੈਸਟ|ਸਬੂਤ|ਭਾਸ਼ਾ|ਸੈਟਿੰਗਾਂ|ਥੀਮ|ਸਿਸਟਮ|ਹਲਕਾ|ਗੂੜ੍ਹਾ|ਲਿਖਤ ਦਾ ਆਕਾਰ|ਮਾਈਕ੍ਰੋਫੋਨ|ਮਾਈਕ ਜਾਂਚੋ|ਰੋਕੋ|AI ਤਬਦੀਲੀਆਂ ਜਾਂਚੋ।|ਡੈਮੋ ਲਾਗਇਨ|ਜਨਤਕ ਨਮੂਨਾ। ਨਿੱਜੀ ਪਾਸਵਰਡ ਨਾ ਦਿਓ।|ਵਰਤੋਂਕਾਰ ਨਾਮ|ਪਾਸਵਰਡ|ਲਾਗਇਨ|ਨਮੂਨਾ ਭਰੋ|ਬਾਹਰ ਜਾਓ|ਪੜਤਾਲ ਦੀ ਝਲਕ|ਮਨਜ਼ੂਰ ਕਰਕੇ ਚਲਾਓ|ਅਸੁਰੱਖਿਅਤ|ਸੁਧਾਰਿਆ|ਦਾਅਵੇ ਜਾਂਚੋ|ਪੁਸ਼ਟੀ ਹੋਈ|ਅਸਫਲ|ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋਈ|ਰੋਕਿਆ|ਮਨਜ਼ੂਰ|ਉੱਪਰਲੇ ਵੇਰਵੇ ਵਰਤੋ।"
+  ],
+  "pt": [
+    "Português",
+    "Visão geral|Repositório|Requisitos|Histórico de decisões|Verificação|Regressões e riscos|Testes comparativos|Evidências|Idioma|Configurações|Tema|Sistema|Claro|Escuro|Tamanho do texto|Microfone|Testar microfone|Parar|Verifique alterações da IA.|Acesso de demonstração|Exemplo público. Não use sua senha pessoal.|Usuário|Senha|Entrar|Preencher exemplo|Sair|Prévia da verificação|Aprovar e executar|Inseguro|Corrigido|Revisar declarações|Verificado|Falhou|Não verificado|Bloqueado|Aprovado|Use os dados acima."
+  ],
+  "ja": [
+    "日本語",
+    "概要|リポジトリ|要件|判断履歴|検証|不具合とリスク|ベンチマーク|証拠|言語|設定|テーマ|システム|ライト|ダーク|文字サイズ|マイク|マイクをテスト|停止|AIの変更を検証します。|デモログイン|公開サンプルです。個人のパスワードは入力しないでください。|ユーザー名|パスワード|ログイン|デモ情報を入力|ログアウト|検証内容を確認|承認して実行|危険|修正済み|申告を確認|検証済み|失敗|未検証|ブロック|承認済み|上記の情報を使用してください。"
+  ],
+  "ko": [
+    "한국어",
+    "개요|저장소|요구 사항|결정 기록|검증|회귀 및 위험|벤치마크|증거|언어|설정|테마|시스템|밝게|어둡게|글자 크기|마이크|마이크 테스트|중지|AI 변경 사항을 검증하세요.|데모 로그인|공개 예시입니다. 개인 비밀번호를 입력하지 마세요.|사용자 이름|비밀번호|로그인|데모 정보 입력|로그아웃|검증 미리 보기|승인 후 실행|위험|수정됨|주장 검토|검증됨|실패|미검증|차단됨|승인됨|위 정보를 사용하세요."
+  ],
+  "zh": [
+    "简体中文",
+    "概览|代码仓库|需求|决策记录|验证|回归与风险|基准测试|证据包|语言|设置|主题|系统|浅色|深色|文字大小|麦克风|测试麦克风|停止|验证 AI 所做的更改。|演示登录|公开示例。请勿输入个人密码。|用户名|密码|登录|填入演示信息|退出|预览验证|批准并运行|不安全|已修正|查看声明|已验证|失败|未验证|已阻止|已批准|请使用上面的信息。"
+  ],
+  "ar": [
+    "العربية",
+    "نظرة عامة|المستودع|المتطلبات|سجل القرارات|التحقق|التراجعات والمخاطر|اختبارات المقارنة|حزمة الأدلة|اللغة|الإعدادات|المظهر|النظام|فاتح|داكن|حجم النص|الميكروفون|اختبار الميكروفون|إيقاف|تحقق من تغييرات الذكاء الاصطناعي.|دخول تجريبي|مثال عام. لا تدخل كلمة مرورك الشخصية.|اسم المستخدم|كلمة المرور|دخول|تعبئة المثال|خروج|معاينة التحقق|موافقة وتشغيل|غير آمن|مصحح|مراجعة الادعاءات|تم التحقق|فشل|لم يتم التحقق|محظور|معتمد|استخدم البيانات أعلاه."
+  ]
+});
 export const languages=Object.entries(catalog).map(([key,[name]])=>[key,name]);
 export const words=code=>catalog[code][1].split("|");
 
@@ -23,7 +65,7 @@ const guide = {
  es:"Guía para el jurado|Examina las afirmaciones antes de probar.|Ver afirmaciones|Examina las pruebas y prueba la corrección.|Elegir corrección|Prueba la corrección con las mismas reglas.|Ver corrección|Compara ambas decisiones y exporta las pruebas.|Antes y después|Historial de pruebas|Repetir pruebas|Crear pruebas desde criterios|Vista previa|Añadir pruebas|¿Qué bloqueó el cambio?|Comparar revisiones|Resumen|Solo cambios|Alto contraste",
  de:"Jury-Leitfaden|Aussagen vor dem Test prüfen.|Aussagen ansehen|Nachweise prüfen und Korrektur testen.|Korrektur wählen|Korrektur mit denselben Regeln testen.|Korrektur ansehen|Entscheidungen vergleichen und Belege exportieren.|Vorher und nachher|Prüfverlauf|Erneut prüfen|Tests aus Kriterien erstellen|Entwurf ansehen|Tests hinzufügen|Warum wurde die Änderung blockiert?|Prüfungen vergleichen|Kurzbericht|Nur Änderungen|Hoher Kontrast"
 };
-export const guideWords=code=>guide[code].split("|");
+export const guideWords=code=>(guide[code]||guide.en).split("|");
 
 export const technical = [
   ["Evidence graph", "प्रमाण ग्राफ़", "ఆధారాల గ్రాఫ్", "ஆதார வரைபடம்", "ಪುರಾವೆ ನಕ್ಷೆ", "Gráfico de evidencias", "Graphe des preuves", "Nachweisgraph"],
@@ -90,6 +132,33 @@ export const technical = [
   ["Copy fix instructions","सुधार निर्देश कॉपी करें","సవరణ సూచనలను కాపీ చేయండి","திருத்த வழிமுறைகளை நகலெடு","ತಿದ್ದುಪಡಿ ಸೂಚನೆಗಳನ್ನು ನಕಲಿಸಿ","Copiar instrucciones de corrección","Copier les instructions de correction","Korrekturanleitung kopieren"],
   ["Review history","समीक्षा इतिहास","సమీక్ష చరిత్ర","மதிப்பாய்வு வரலாறு","ಪರಿಶೀಲನೆ ಇತಿಹಾಸ","Historial de revisiones","Historique des revues","Prüfverlauf"],
 ];
-export function term(index,code){
-  return technical[index][["en","hi","te","ta","kn","es","fr","de"].indexOf(code)] || technical[index][0];
+// Extended locales use English for untranslated technical vocabulary.
+const extraTour=[["ഡെമോ തുടങ്ങുക", "അടുത്തത്", "മുൻപത്തെ", "വീണ്ടും തുടങ്ങുക"], ["डेमो सुरू करा", "पुढे", "मागे", "पुन्हा सुरू करा"], ["ডেমো শুরু করুন", "পরবর্তী", "আগের", "আবার শুরু"], ["ડેમો શરૂ કરો", "આગળ", "પાછળ", "ફરી શરૂ કરો"], ["ਡੈਮੋ ਸ਼ੁਰੂ ਕਰੋ", "ਅੱਗੇ", "ਪਿੱਛੇ", "ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ"], ["Iniciar demonstração", "Avançar", "Voltar", "Reiniciar"], ["デモを開始", "次へ", "前へ", "最初から"], ["데모 시작", "다음", "이전", "다시 시작"], ["开始演示", "下一步", "上一步", "重新开始"], ["بدء العرض", "التالي", "السابق", "إعادة البدء"]];
+for(const [i,row] of technical.entries()){
+  for(const labels of extraTour)row.push(labels[i-57]??row[0]);
 }
+export function term(index,code){
+  const row=technical[index];
+  return row[languages.findIndex(([id])=>id===code)]||row[0];
+}
+// Short offline guide. Raw evidence, paths and aliases are never translated.
+export const help = {
+ en:"Choose two commits and map checks to requirements.|Preview first. Approve only the checks you reviewed.|Failed means a rule was broken. Unverified means the evidence is incomplete.",
+ hi:"दो कमिट चुनें और आवश्यकताओं से जाँच जोड़ें।|पहले पूर्वावलोकन देखें। केवल देखी गई जाँच मंज़ूर करें।|असफल का अर्थ है नियम टूटा। अपुष्ट का अर्थ है प्रमाण अधूरा है।",
+ te:"రెండు కమిట్‌లను ఎంచుకుని తనిఖీలను అవసరాలకు జోడించండి.|ముందుగా చూడండి. పరిశీలించిన తనిఖీలను మాత్రమే ఆమోదించండి.|విఫలమైతే నియమం ఉల్లంఘించబడింది. ధృవీకరణ లేకపోతే ఆధారం సరిపోలేదు.",
+ ta:"இரண்டு கமிட்களைத் தேர்ந்து தேவைகளுடன் சோதனைகளை இணைக்கவும்.|முன்னோட்டம் பார்த்த சோதனைகளை மட்டும் அனுமதிக்கவும்.|தோல்வி என்பது விதி மீறல். சரிபார்க்கப்படவில்லை என்றால் ஆதாரம் போதவில்லை.",
+ kn:"ಎರಡು ಕಮಿಟ್ ಆಯ್ಕೆ ಮಾಡಿ, ಅಗತ್ಯಗಳಿಗೆ ಪರೀಕ್ಷೆಗಳನ್ನು ಜೋಡಿಸಿ.|ಮೊದಲು ಪರಿಶೀಲಿಸಿ. ನೋಡಿದ ಪರೀಕ್ಷೆಗಳನ್ನು ಮಾತ್ರ ಅನುಮೋದಿಸಿ.|ವಿಫಲ ಎಂದರೆ ನಿಯಮ ಉಲ್ಲಂಘನೆ. ದೃಢಪಡಿಸದಿದ್ದರೆ ಸಾಕ್ಷ್ಯ ಅಪೂರ್ಣ.",
+ es:"Elige dos commits y vincula las pruebas a los requisitos.|Revisa las comprobaciones antes de aprobarlas.|Un fallo indica una regla incumplida. Sin verificar indica que faltan pruebas.",
+ fr:"Sélectionnez deux commits et associez les contrôles aux exigences.|Examinez les contrôles avant de les approuver.|Un échec indique une règle enfreinte. Non vérifié indique un manque de preuves.",
+ de:"Zwei Commits auswählen und Prüfungen mit Anforderungen verbinden.|Nur geprüfte Vorschauen freigeben.|Fehlgeschlagen bedeutet Regelverstoß. Ungeprüft bedeutet fehlende Nachweise.",
+ ml:"രണ്ട് കമ്മിറ്റുകൾ തിരഞ്ഞെടുത്ത് പരിശോധനകൾ ചേർക്കുക.|പരിശോധിച്ച ശേഷം മാത്രം അനുവദിക്കുക.|പരാജയം നിയമലംഘനമാണ്. സ്ഥിരീകരിക്കാത്തതിന് തെളിവ് പോരാ.",
+ mr:"दोन कमिट निवडा आणि तपासण्या जोडा.|पाहिलेल्या तपासण्याच मंजूर करा.|अपयश म्हणजे नियम मोडला. पडताळणी नसल्यास पुरावा अपुरा आहे.",
+ bn:"দুটি কমিট বেছে নিয়ে যাচাই যুক্ত করুন।|আগে দেখে তারপর অনুমোদন দিন।|ব্যর্থ মানে নিয়ম ভাঙা হয়েছে। যাচাই হয়নি মানে প্রমাণ অসম্পূর্ণ।",
+ gu:"બે કમિટ પસંદ કરીને તપાસ ઉમેરો.|પહેલાં જુઓ પછી મંજૂરી આપો.|નિષ્ફળ એટલે નિયમ તૂટ્યો. ચકાસ્યું નથી એટલે પુરાવા અધૂરા છે.",
+ pa:"ਦੋ ਕਮਿਟ ਚੁਣ ਕੇ ਜਾਂਚ ਜੋੜੋ।|ਪਹਿਲਾਂ ਦੇਖੋ ਫਿਰ ਮਨਜ਼ੂਰ ਕਰੋ।|ਅਸਫਲ ਦਾ ਮਤਲਬ ਨਿਯਮ ਟੁੱਟਿਆ। ਪੁਸ਼ਟੀ ਨਾ ਹੋਣ ਦਾ ਮਤਲਬ ਸਬੂਤ ਅਧੂਰੇ ਹਨ।",
+ pt:"Escolha dois commits e associe verificações aos requisitos.|Revise antes de aprovar.|Falha indica violação de regra. Não verificado indica evidência incompleta.",
+ ja:"コミットを二つ選び、要件にチェックを割り当てます。|内容を確認してから承認してください。|失敗はルール違反です。未検証は証拠不足です。",
+ ko:"커밋 두 개를 선택하고 요구 사항에 검사를 연결하세요.|검토한 검사만 승인하세요.|실패는 규칙 위반이며 미검증은 증거 부족입니다.",
+ zh:"选择两个提交，将检查项关联到需求。|先预览，只批准已检查的项目。|失败表示违反规则。未验证表示证据不足。",
+ ar:"اختر إصدارين واربط الفحوص بالمتطلبات.|راجع الفحوص قبل الموافقة عليها.|الفشل يعني مخالفة قاعدة. عدم التحقق يعني نقص الأدلة."
+};

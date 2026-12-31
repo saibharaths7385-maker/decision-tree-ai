@@ -136,3 +136,10 @@ for(const [name,change,result] of [
  change(copy);
  assert.equal(compareReplay(recorded,copy),result);
 });
+import {help} from "../static/languages.js";
+test("each locale has an offline three-step guide",()=>{
+  for(const [key] of languages){
+    assert.equal(help[key].split("|").filter(Boolean).length,3);
+    assert.ok(term(57,key));
+  }
+});

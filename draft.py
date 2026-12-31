@@ -35,6 +35,20 @@ def propose(contract, text):
 
 
 def statement(line):
+    # Normalize a small set of explicit alternatives. Preserve quoted text verbatim.
+    for pattern,replacement in [
+        (r"Require file (\S+)", r"\1 must exist"),
+        (r"Forbid file (\S+)", r"\1 must be absent"),
+        (r"Keep (\S+) unchanged", r"\1 must remain unchanged"),
+        (r"Set (/\S*) in (\S+) to (.+)", r"\2 \1 must equal \3"),
+        (r"Require (/\S*) in (\S+)", r"\2 \1 must exist"),
+        (r"Ensure (\S+) contains (.+)", r"\1 must contain \2"),
+        (r"Ensure (\S+) excludes (.+)", r"\1 must not contain \2"),
+    ]:
+        match=re.fullmatch(pattern,line,re.IGNORECASE)
+        if match:
+            line=match.expand(replacement)
+            break
     match = re.fullmatch(r"(\S+) must (exist|be absent|remain unchanged)",line)
     if match:
         return dict(path=match[1],type={"exist":"fileExists","be absent":"fileAbsent",
