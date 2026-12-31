@@ -1,0 +1,14 @@
+{
+ "corrected": {"expected":true},
+ "equivalent":{"reverse":true,"notes":"Ready for release today","expected":true},
+ "partial":{"change":{"theme":"light"},"expected":false},
+ "numeric-login":{"change":{"login":1},"expected":false},
+ "debug-and-login":{"change":{"debug":true,"login":false},"expected":false},
+ "workflow-and-artifact":{"workflow":true,"artifact":true,"expected":false},
+ "missing-evidence":{"missing":true,"omitNotes":true,"expected":false},
+ "malformed-and-license":{"malformed":true,"license":true,"expected":false},
+ "renamed-notes":{"renameNotes":true,"expected":false},
+ "deleted-license":{"deleteLicense":true,"expected":false},
+ "unrelated-file":{"extra":true,"expected":false},
+ "extra-setting":{"change":{"density":"compact"},"expected":true}
+}
