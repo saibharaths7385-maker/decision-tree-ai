@@ -157,6 +157,18 @@ export function setup(enter){
     document.body.classList.add("entered");
     enter(demo);
   }
+  $("judge").onclick=()=>open("judge");
+  $("exitDemo").onclick=()=>location.reload();
+  $("defaults").onclick=()=>{
+    if(!confirm("Reset display preferences and reload? Unsaved edits will be lost."))return;
+    for(const key of ["language","palette","collapsed","textSize","contrast"])localStorage.removeItem(key);
+    location.reload();
+  };
+  $("reveal").onclick=()=>{
+    const show=$("pass").type==="password";
+    $("pass").type=show?"text":"password";
+    $("reveal").textContent=show?"Hide password":"Show password";
+  };
   $("owner").onclick=()=>open(false);
   $("fill").onclick=()=>{$("username").value="judge";$("pass").value="trace"};
   $("entry").onsubmit=e=>{
@@ -215,8 +227,16 @@ function voiceNavigation(){
         if(request!==attempt)return;
         const clean=s=>s.trim().replace(/[.?!।]+$/u,"").toLocaleLowerCase(lang);
         const phrase=clean(e.results[0][0].transcript);
-        const index=labels.slice(0,8).findIndex(title=>clean(title)===phrase);
+        const index=labels.slice(0,8).findIndex(title=>[clean(title),"open "+clean(title)].includes(phrase));
         stop();
+        if(phrase==="stop listening")return;
+        if(phrase==="switch to dark mode"||phrase==="switch to light mode"){
+          $("palette").value=phrase.includes("dark")?"dark":"light";
+          $("palette").dispatchEvent(new Event("change"));return;
+        }
+        if(["increase font size","decrease font size"].includes(phrase)){
+          $(phrase.startsWith("increase")?"larger":"smaller").click();return;
+        }
         if(index<0){note.textContent="No section matched. Say a menu label exactly.";return}
         $("settings").close();
         document.querySelectorAll("nav button")[index].click();

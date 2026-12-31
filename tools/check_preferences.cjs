@@ -122,6 +122,8 @@ const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
  await click('nav [data-act=p7]');
  const [json]=await Promise.all([p.waitForEvent('download'),click('[data-act=json0]')]);
  const original=fs.readFileSync(await json.path());
+ await p.setInputFiles('#testFile',{name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({revision:JSON.parse(original).candidate,format:'ci',report:['failed']}))});
+ await p.waitForFunction(()=>document.querySelector('#supplied').textContent.includes('1 failed'));
  for(const changed of [false,true]){
    const [chooser]=await Promise.all([p.waitForEvent('filechooser'),click('[data-act=match0]')]);
    await chooser.setFiles({name:'decisiontrace.json',mimeType:'application/json',buffer:changed?Buffer.concat([original,Buffer.from(' ')]):original});
@@ -152,6 +154,7 @@ const fs=require('node:fs'), os=require('node:os'), path=require('node:path');
  await p.waitForSelector('[data-act=run]');
  await click('[data-act=run]');
  await p.waitForSelector('.tag.Blocked');
+ await p.waitForSelector("[data-act=replayDownload]");
  await p.keyboard.press('Alt+3');
  await p.getByText('Draft checks from acceptance statements').click();
  await p.fill('#statements','settings.json /theme must exist\nLICENSE must be absent');

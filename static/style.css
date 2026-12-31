@@ -959,3 +959,10 @@ kbd {font:0.7rem system-ui;border:var(--edge);padding:2px 5px;border-radius:5px;
 .file-group {margin:10px 0;border:var(--edge);border-radius:10px;padding:0 10px}
 .file-group summary {padding:12px 0;cursor:pointer;color:var(--accent);overflow-wrap:anywhere}
 .file-group summary code {font-weight:700}
+#tour,.correction {padding:16px;margin:14px 0;background:var(--soft);border-radius:14px;border-inline-start:4px solid var(--accent);overflow-wrap:anywhere}
+#tour progress {width:100%;accent-color:var(--accent);height:8px;margin:8px 0}
+#tour p {font-weight:600;max-width:60ch}
+.correction pre {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.historyLine {padding:14px 0;border-top:var(--edge);overflow-wrap:anywhere}
+.historyLine meter {width:5rem;accent-color:var(--accent)}
+@media print {aside,header,#tour,button,#notice{display:none!important}main,section{margin:0!important;width:100%!important}.card{break-inside:avoid}}

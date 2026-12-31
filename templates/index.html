@@ -34,7 +34,7 @@
         <button id="theme" aria-label="Toggle theme"><svg viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg></button>
       </header>
       <div id="notice" role="status"></div>
-      <section></section>
+      <div id="tour" hidden tabindex="-1" aria-label="Judge guide"></div><section></section>
     </main>
     <dialog id="launcher" aria-labelledby="findTitle">
       <div class="flex between"><h2 id="findTitle" data-tech="55">Quick navigation</h2><button id="closeFind" aria-label="Close search">Esc</button></div>
@@ -56,11 +56,11 @@
       <h1 id="welcomeTitle">DecisionTrace AI</h1>
       <p data-t="18"></p>
       <label><span data-t="8"></span><select class="locale" id="welcomeLanguage"></select></label>
-      <form id="entry" autocomplete="off">
+      <button id="judge" data-tech="57" class="primary">Start Judge Demo</button><form id="entry" autocomplete="off">
         <div class="demoKey"><b data-t="19"></b> · judge / trace<br><small data-t="20"></small></div>
         <label><span data-t="21"></span><input id="username" required maxlength="32" autocapitalize="none"></label>
         <label><span data-t="22"></span><input id="pass" type="password" autocomplete="off" required maxlength="32"></label>
-        <p id="loginError" role="alert"></p>
+        <button type="button" id="reveal">Show password</button><p id="loginError" role="alert"></p>
         <button class="primary" data-t="23"></button>
         <button type="button" id="fill" data-t="24"></button>
       </form>
@@ -78,7 +78,7 @@
       <p id="micStatus" role="status"></p>
       <div class="flex"><button id="startMic" data-t="16"></button><button id="stopMic" data-t="17" disabled></button></div>
       <small data-tech="44">Local level test only · no recording or upload · stops after 30 seconds</small>
-      <details><summary data-tech="42">Hands-free navigation</summary><p>Say one section name in the selected language. Requires an installed local speech pack. Keyboard shortcut: Alt + 1–8.</p><button id="voiceNav" data-tech="43">Listen once</button><button hidden id="cancelVoice" data-tech="15">Cancel</button><p id="voiceNote" role="status"></p></details>
+      <button id="defaults">Reset display preferences</button><button id="exitDemo">Exit to welcome</button><details><summary data-tech="42">Hands-free navigation</summary><p>English shortcuts include Increase font size, Decrease font size, Switch to dark mode and Stop listening. Say one section name in the selected language. Requires an installed local speech pack. Keyboard shortcut: Alt + 1–8.</p><button id="voiceNav" data-tech="43">Listen once</button><button hidden id="cancelVoice" data-tech="15">Cancel</button><p id="voiceNote" role="status"></p></details>
       <button id="logout" data-t="25"></button>
     </dialog>
     <script type="module" src="/static/ui.js"></script>

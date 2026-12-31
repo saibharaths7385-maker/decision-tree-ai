@@ -83,6 +83,12 @@ export const technical = [
   ["Find", "खोजें", "వెతకండి", "தேடு", "ಹುಡುಕಿ", "Buscar", "Chercher", "Suchen"],
   ["Quick navigation", "त्वरित नेविगेशन", "త్వరిత నావిగేషన్", "விரைவு வழிசெலுத்தல்", "ತ್ವರಿತ ಸಂಚಾರ", "Navegación rápida", "Navigation rapide", "Schnellnavigation"],
   ["Newly verified", "अब सत्यापित", "కొత్తగా ధృవీకరించినవి", "புதிதாக சரிபார்த்தவை", "ಹೊಸದಾಗಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ", "Recién verificados", "Nouvellement vérifiés", "Neu bestätigt"],
+  ["Start Judge Demo","जज डेमो शुरू करें","జడ్జి డెమో ప్రారంభించండి","நடுவர் செயல்விளக்கத்தைத் தொடங்கு","ತೀರ್ಪುಗಾರರ ಡೆಮೊ ಪ್ರಾರಂಭಿಸಿ","Iniciar demo para el jurado","Lancer la démo du jury","Jury-Demo starten"],
+  ["Next","आगे","తదుపరి","அடுத்து","ಮುಂದೆ","Siguiente","Suivant","Weiter"],
+  ["Previous","पिछला","మునుపటి","முந்தையது","ಹಿಂದೆ","Anterior","Précédent","Zurück"],
+  ["Restart","फिर शुरू करें","మళ్లీ ప్రారంభించండి","மீண்டும் தொடங்கு","ಮರುಪ್ರಾರಂಭಿಸಿ","Reiniciar","Recommencer","Neu starten"],
+  ["Copy fix instructions","सुधार निर्देश कॉपी करें","సవరణ సూచనలను కాపీ చేయండి","திருத்த வழிமுறைகளை நகலெடு","ತಿದ್ದುಪಡಿ ಸೂಚನೆಗಳನ್ನು ನಕಲಿಸಿ","Copiar instrucciones de corrección","Copier les instructions de correction","Korrekturanleitung kopieren"],
+  ["Review history","समीक्षा इतिहास","సమీక్ష చరిత్ర","மதிப்பாய்வு வரலாறு","ಪರಿಶೀಲನೆ ಇತಿಹಾಸ","Historial de revisiones","Historique des revues","Prüfverlauf"],
 ];
 export function term(index,code){
   return technical[index][["en","hi","te","ta","kn","es","fr","de"].indexOf(code)] || technical[index][0];

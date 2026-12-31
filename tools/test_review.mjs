@@ -84,3 +84,55 @@ test("file view ranks distinct requirements and excludes passing and unmapped ch
   assert.deepEqual(groups.map(([path,map])=>[path,map.size]),[["b",2],["a",1]]);
   assert.equal(groups[0][1].get(1)[0].status,"Unverified");
 });
+
+import {guidance,compareReplay} from '../static/review.js';
+for(const [reason,type,expected] of [
+ ["Typed value mismatch","jsonEquals","exact type"],
+ ["Required field missing","jsonExists","JSON pointer"],
+ ["Malformed JSON","jsonEquals","syntax"],
+ ["Required file missing","fileExists","regular file"],
+ ["Unexpected file","fileAbsent","prohibited file"],
+ ["Mode or object differs","unchanged","file mode"],
+ ["Literal rule failed","textContains","Add the required"],
+ ["Literal rule failed","textAbsent","Remove the prohibited"],
+ ["Unsupported encoding","textAbsent","UTF-8"],
+ ["Unsupported file type","fileExists","without following"],
+ ["Unsupported baseline","unchanged","baseline object"],
+ ["Policy violation","scope","protected files"],
+ ["unknown secret","unknown","input limits"]
+]){
+ test("remedy for "+type+" "+reason,()=>{
+   const s=guidance({id:"R4",checks:[{status:"Failed",reason,id:"C1",observed:"secret"}]},[{type,path:"secret"}]);
+   assert.ok(s.includes(expected)&&s.includes("R4 C1")&&s.includes("approval"));
+   assert.ok(!s.includes("secret"));
+ });
+}
+test("missing mapping cannot prompt a repair to code",()=>assert.match(guidance({checks:[]},[]),/Map an assertion/));
+test("no correction for successful check",()=>assert.equal(guidance({checks:[{status:"Verified"}]},[]),""));
+test("claim correction uses no supplied prose",()=>{
+ const s=guidance({id:"sensitive",checks:[],audit:{result:"Contradicted claim",explanation:"sensitive"}},[]);
+ assert.ok(!s.includes("sensitive")&&s.includes("Reconcile"));
+});
+test("stale claim even on verified check",()=>assert.match(guidance({checks:[{status:"Verified"}],audit:{result:"Stale claim"}},[]),/revision/));
+const recorded={...a,rows:[{id:"R1",status:"Failed",checks:[{id:"C1",status:"Failed",reason:"Unexpected file"}]}]};
+for(const [name,change,result] of [
+ ["timing",r=>r.elapsedMs=900,"Reproduced"],
+ ["memory",r=>r.rows[0].checks[0].repeat=true,"Reproduced"],
+ ["claim",r=>r.rows[0].audit={result:"Stale claim"},"Reproduced"],
+ ["rule",r=>r.hash="other","Stale contract"],
+ ["candidate",r=>r.candidate="other","Revision unavailable"],
+ ["base",r=>r.base="other","Revision unavailable"],
+ ["repository",r=>r.repository="other","Revision unavailable"],
+ ["empty",r=>r.rows=[],"Missing evidence"],
+ ["no checks",r=>r.rows[0].checks=[],"Missing evidence"],
+ ["unsupported",r=>r.rows[0].checks[0].status="Unverified","Missing evidence"],
+ ["missing reason",r=>delete r.rows[0].checks[0].reason,"Missing evidence"],
+ ["reason changed",r=>r.rows[0].checks[0].reason="Other","Different result"],
+ ["different policy",r=>r.risks.push({file:"F1"}),"Different result"],
+ ["different decision",r=>r.gate="Approved","Different result"],
+ ["changed observation",r=>r.rows[0].checks[0].observed=false,"Different result"]
+])test("replay checks "+name,()=>{
+ const copy=structuredClone(recorded);
+ change(copy);
+ assert.equal(compareReplay(recorded,copy),result);
+});

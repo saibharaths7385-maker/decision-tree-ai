@@ -90,3 +90,50 @@ export function fileFindings(report, requirements, checks) {
   }
   return [...groups].sort((a,b)=>b[1].size-a[1].size);
 }
+
+// Only fixed prose and generated aliases may cross the clipboard boundary.
+const remedies = new Map(Object.entries({
+  "Typed value mismatch":"Restore the approved JSON value and its exact type.",
+  "Required field missing":"Add the missing field at the approved JSON pointer.",
+  "Malformed JSON":"Repair the JSON syntax before checking the setting.",
+  "Required file missing":"Restore the required regular file in the candidate.",
+  "Unexpected file":"Exclude the prohibited file from the proposed change.",
+  "Mode or object differs":"Restore the baseline contents and file mode.",
+  "Unsupported encoding":"Provide a UTF-8 text file for inspection.",
+  "Unsupported file type":"Provide a regular file without following links.",
+  "Unsupported baseline":"Choose a supported baseline object and repeat the review.",
+  "Policy violation":"Separate unauthorized changes and request review of protected files."
+}));
+export function guidance(row, rules){
+  const alias=/^R[1-9]\d*$/.test(row.id)?row.id:"Requirement";
+  const lines=[];
+  for(const check of row.checks){
+    if(check.status==="Verified")continue;
+    const id=/^C[1-9]\d*$/.test(check.id)?check.id:"";
+    const rule=id && rules[Number(id.slice(1))-1];
+    let message=remedies.get(check.reason);
+    if(check.reason==="Literal rule failed"){
+      if(rule?.type==="textContains")message="Add the required literal at the approved path.";
+      if(rule?.type==="textAbsent")message="Remove the prohibited literal from the approved file.";
+    }
+    lines.push([alias,id,check.status==="Failed"?"failed":"unverified",
+      message||"Supply supported evidence for this assertion and inspect the input limits."].join(" "));
+  }
+  if(!row.checks.length)lines.push(alias+" has no check. Map an assertion before claiming completion.");
+  if(row.audit?.result==="Stale claim")lines.push("Request a claim bound to the reviewed revision.");
+  if(row.audit?.result==="Contradicted claim")lines.push("Reconcile the completion claim with the failing checks.");
+  if(lines.length)lines.push("Preserve unrelated behavior. Commit the correction, preview the same rules and request fresh approval.");
+  return lines.join("\n");
+}
+
+export function compareReplay(a,b){
+  if(!a || !b || !a.rows?.length || !b.rows?.length || !a.hash || !b.hash)return "Missing evidence";
+  if(a.hash!==b.hash)return "Stale contract";
+  if(a.repository!==b.repository || !a.repository || !a.base || !a.candidate ||
+      a.base!==b.base || a.candidate!==b.candidate)return "Revision unavailable";
+  if([a,b].some(r=>!r.gate || !Array.isArray(r.risks) || r.rows.some(x=>!x.checks?.length ||
+    x.status==="Unverified" || x.checks.some(c=>!c.status || c.status==="Unverified" || !c.reason))))return "Missing evidence";
+  const facts=r=>JSON.stringify([r.gate,r.risks,r.rows.map(x=>[x.id,x.base,x.status,x.trend,
+    x.checks.map(c=>[c.id,c.type,c.base,c.baselineReason,c.status,c.reason,c.observed,c.files])])]);
+  return facts(a)===facts(b)?"Reproduced":"Different result";
+}
