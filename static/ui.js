@@ -1,5 +1,6 @@
 import {transitions,comparable,comparison,brief,standalone,handoff,reviewQueue,fileFindings,guidance,compareReplay} from "./review.js";
 import {setup, translate, statusText, phrase, tech} from "./preferences.js";
+import {help} from "./languages.js";
 const $ = (q) => document.querySelector(q),
   area = $("section"),
   notice = $("#notice");
@@ -161,9 +162,38 @@ async function tour(n){
   step=n;
   tourBar();
 }
+function agentPanel(left,right){
+  const side=r=>{
+    const agents=[...new Set((r.agents||[]).map(a=>[a.source,a.model||"Unknown model",a.effort||"Unknown effort"].join(" · ")))];
+    return '<div><h3>'+short(r.candidate)+'</h3><p>'+esc(agents.join(" / ")||"No supplied events")+
+      '</p><p>'+r.suppliedClaims+' claims · '+(r.claimSummary?.["Contradicted claim"]||0)+' contradicted · '+
+      count(r,"Verified")+' verified</p></div>';
+  };
+  return '<h2>Agent comparison</h2><p>Self-reported event metadata only. Attribution is unverified. These results describe commits, not model performance.</p><div class="proof-pair">'+side(left)+side(right)+'</div>';
+}
+function coverage(){
+  const groups=c.requirements.map((r,i)=>{
+    const n=r.checkIds.length;
+    return btn(esc(r.id)+" · "+n+" "+(n===1?"check":"checks")+" · "+
+      (run?esc(statusText(run.rows[i].status)):n?"Mapped":"Unmapped"),(run?"graph":"edit")+i,n?"":"gap");
+  });
+  const mapped=c.requirements.filter(r=>r.checkIds.length).length;
+  return '<details class="card pad"><summary>Requirement coverage · '+mapped+' / '+groups.length+' mapped</summary>'+
+    '<p>Counts describe assertion mappings. Select a requirement to review it. Unmapped changes may still be subject to policy.</p>'+
+    '<meter aria-label="Mapped requirements" value="'+mapped+'" max="'+Math.max(groups.length,1)+'"></meter>'+
+    '<div class="flex">'+groups.join("")+'</div></details>';
+}
+function timeline(){
+  if(!historyRows.length)return "";
+  return '<details class="card pad"><summary>Revision timeline · '+historyRows.length+' reviews</summary><p>Review order, newest first. Arrows indicate compared commits, not ancestry.</p>'+
+    historyRows.map((r,i)=>'<div class="row">'+btn(short(r.base)+' → '+short(r.candidate),"brief"+i)+
+    '<small>'+esc(new Date(r.utc).toLocaleString(document.documentElement.lang))+'</small>'+tag(r.gate)+'</div>').join("")+'</details>';
+}
+let endHistory=false;
+
 function health(){
   if(!historyRows.length)return "";
-  return box('<h2>'+tech(62)+'</h2><p>Last ten runs for the selected repository. Choose one contract and baseline. Counts reflect the row filters. Policy and time cover the whole run.</p>'+
+  return box('<h2>'+tech(62)+'</h2><p>Loaded runs for the selected repository. Choose one contract and baseline. Counts reflect the row filters. Policy and time cover the whole run.</p>'+
     '<div class="flex"><label>Reference review<select id="reference">'+historyRows.map((r,i)=>'<option value="'+i+'">'+esc(r.utc.slice(0,19)+" · "+r.hash.slice(0,8))+'</option>').join("")+
     '</select></label><label>From UTC<input type="date" id="fromDay"></label><label>Through UTC<input type="date" id="toDay"></label>'+
     '<label>Requirement alias<input id="alias" placeholder="R1"></label><label>Status<select id="state">'+opts(["All",...statuses],"All")+
@@ -208,6 +238,7 @@ async function openRepo(key) {
   hash = d.hash;
   commits = d.commits;
   historyRows = d.history;
+  endHistory=historyRows.length<10;
   candidate = selected;
   base = before;
   log = d.events;
@@ -330,7 +361,7 @@ function compareView(i=0,j=previousIndex(i)){
   area.innerHTML=flex("<h1>Compare reviews</h1>",btn("Evidence pack","p7"))+
     box('<div class="proof-pair"><label>Before<select id="older">'+options(j)+'</select></label><label>After<select id="newer">'+options(i)+'</select></label></div>'+
     (valid?group(btn(phrase(16),"brief"+i,"primary"),btn(phrase(17),"onlyChanges"))+
-       comparison(earlier,latest):"<p role='status'>Choose two distinct reviews with the same repository, baseline and contract. A rule change requires a fresh review of both commits.</p>"));
+       agentPanel(earlier,latest)+comparison(earlier,latest):"<p role='status'>Choose two distinct reviews with the same repository, baseline and contract. A rule change requires a fresh review of both commits.</p>"));
   $("#older").onchange=$("#newer").onchange=()=>compareView(Number(val("newer")),Number(val("older")));
   if(valid)$("#older").dataset.pair=String(j);
   scrollTo(0,0);
@@ -346,7 +377,7 @@ function showBrief(i){
 function historyBlock(){
   if(!historyRows.length)return "";
   return box(flex("<h2>"+phrase(9)+"</h2>",btn("Compare & export","p7","link"))+
-    "<p>Last ten local decisions, newest first. Each bar shows the share verified on that run. Rules and baselines may differ.</p>"+
+    "<p>Recent local decisions, newest first. Each bar shows the share verified on that run. Rules and baselines may differ.</p>"+
     historyRows.map((r,i)=>{
       const passed=count(r,"Verified"), total=r.rows.length;
       const replayable=r.hash===hash && r.repository===repo;
@@ -359,7 +390,7 @@ function historyBlock(){
 function intake(){
   return box('<details><summary class="contract">'+phrase(11)+'</summary>'+
     '<p>One statement per line. Use paths without spaces. Keep credentials out. This parser requires exact English patterns.</p>'+
-    '<pre>guide.md must exist\ndebug.log must be absent\nLICENSE must remain unchanged\nREADME.md must contain "Setup"\nREADME.md must not contain "TODO"\nsettings.json /login must exist\nsettings.json /debug must equal false</pre>'+
+    '<pre>Require file guide.md\nForbid file debug.log\nKeep LICENSE unchanged\nSet /login in settings.json to true\nEnsure README.md contains "Setup"\nguide.md must exist\ndebug.log must be absent\nLICENSE must remain unchanged\nREADME.md must contain "Setup"\nREADME.md must not contain "TODO"\nsettings.json /login must exist\nsettings.json /debug must equal false</pre>'+
     '<label>Acceptance statements<textarea id="statements" maxlength="4096" rows="4"></textarea></label>'+
     btn(phrase(12),"draft","primary")+'<div id="draftPreview" aria-live="polite"></div></details>');
 }
@@ -476,7 +507,7 @@ function graph(i) {
     })
     .join("");
   area.innerHTML =
-    control +
+    control + '<p class="explain">'+esc(help[document.documentElement.lang].split("|")[2])+'</p>'+
     box(
       '<label>Requirement<select id="pick">' +
         requirementOptions(i) +
@@ -607,8 +638,10 @@ function filePanel() {
           const label=esc(c.requirements[index].id)+" · "+checks.map(x=>esc(x.id+" "+x.base+" → "+x.status)).join(", ");
           return [btn(label+" · "+esc(r.trend||"Inspect evidence"),"graph"+index)];
         })||[];
+        const via=run?.inferredImports?.filter(edge=>edge.file==="F"+(i+1))||[];
+        const inferred=via.length?"<p>Possible import from "+esc(via.map(e=>e.check).join(", "))+" · inferred from source text, no effect on verification</p>":"";
         const impact=related.length?'<details><summary>Direct evidence · '+related.length+' requirements</summary>'+related.join("")+'</details>':"";
-        return `<div data-filter="${kinds[m.kind]}">${row("<div>" + tag(kinds[m.kind]) + " <code>F" + (i + 1) + " · " + esc(m.paths.join(" → ")) + "</code><p>Mapped " + esc(req.join(", ") || "None") + "</p></div>", m.risk ? tag(m.risk) : "Allowed")}${impact}</div>`;
+        return `<div data-filter="${kinds[m.kind]}">${row("<div>" + tag(kinds[m.kind]) + " <code>F" + (i + 1) + " · " + esc(m.paths.join(" → ")) + "</code><p>Mapped " + esc(req.join(", ") || "None") + "</p></div>", m.risk ? tag(m.risk) : "Allowed")}${impact}${inferred}</div>`;
       })
       .join("") +
     zero +
@@ -932,6 +965,7 @@ function overview() {
 const files = filePanel;
 function explorer() {
   return (
+    (roots.length>1?box("<h2>Approved workspaces</h2><p>Switching clears the active preview. Each workspace keeps its own history.</p>"+group(...roots.map((key,index)=>btn(esc(key)+(key===repo?" · current":""),"workspace"+index)))):"")+
     box(
       '<h2>'+tech(6)+'</h2><p>Start with python app.py "path to repository" to add a local root. Only committed files are evaluated.</p><label>Repository<select id="root">' +
         opts(roots, repo) +
@@ -954,7 +988,7 @@ function explorer() {
   );
 }
 function requirements() {
-  return (intake() +
+  return coverage()+(intake() +
     box(
       flex(
         "<h2>" + esc(c.id) + " · v" + c.revision + "</h2>",
@@ -1135,9 +1169,10 @@ const risks = riskPanel;
 function evidence() {
   return (
     box('<h2>Supplied test results</h2><p>Advisory only · candidate '+short(candidate)+'. Upload a JSON envelope with revision, format (pytest, junit or ci) and report. Only case counts are displayed. No identity or origin validation.</p><input id="testFile" aria-label="Supplied test report" type="file" accept=".json"><p id="supplied" role="status"></p>')+
-    health()+box(
+    timeline()+health()+
+    (!endHistory&&historyRows.length>=10&&historyRows.length<50?btn("Load older reviews","olderRuns"):"")+box(
       (historyRows.length?btn("Delete review history","purge"):"")+(historyRows.length>1 ? btn(phrase(15),"side","primary") : "") + btn("Benchmark exports", "p6", "link") +
-        "<h2>"+tech(33)+"</h2><p>Application evidence only. Development logs live in docs/evidence. Most recent ten runs. Exports use aliases and omit file contents, paths and free text.</p>",
+        "<h2>"+tech(33)+"</h2><p>Application evidence only. Development logs live in docs/evidence. Ten runs per page, up to fifty loaded. Exports use aliases and omit file contents, paths and free text.</p>",
     ) +
     historyRows
       .map((r, i) =>
@@ -1146,7 +1181,7 @@ function evidence() {
             "<b>" + esc(r.utc) + " · " + r.gate + "</b>",
             '<div class="flex">' +
               btn(phrase(16), "brief" + i) + btn(tech(34), "match" + i) + btn("JSON", "json" + i) +
-              btn("Markdown", "md" + i) +
+              btn("PDF","pdf"+i)+btn("Markdown", "md" + i) +
               btn("ZIP", "zip" + i) +
               "</div>",
           ) +
@@ -1309,6 +1344,12 @@ function upload(kind) {
 }
 const val = (id) => $("#" + id).value;
 async function act(k) {
+  if(k==="olderRuns"){
+    const more=await api("older",{before:historyRows.at(-1).id});
+    historyRows.push(...more.history);
+    endHistory=more.history.length<10;
+    render(7);return;
+  }
   if(k==="purge"){
     if(confirm("Delete all saved reviews and failure history for this repository? This cannot be undone. Events and the contract are retained.")){
       await api("purge",{approved:true,hash});
@@ -1328,6 +1369,10 @@ async function act(k) {
     try{await navigator.clipboard.writeText(guidance(run.rows[i],c.checks));$("#copyState").textContent=" Copied"}
     catch{$("#copyState").textContent=" Select and copy the text above manually."}
     return;
+  }
+  if(k.startsWith("workspace")){
+    if(roots[i]!==repo)await openRepo(roots[i]);
+    render(1); return;
   }
   if(k==="draft")return draftChecks();
   if(k==="acceptDraft"){
@@ -1499,6 +1544,7 @@ async function act(k) {
       replayResult={result:compareReplay(replayTarget,run),scope:"Checks and policy only. Supplied claims, repeat counts and timing excluded.",before:replayTarget,after:run};
       replayTarget=null;
     }
+    if(historyRows.length>=10)endHistory=false;
     historyRows = [run, ...historyRows].slice(0, 10);
     if(step===4||step===9)return tour(step+1);
     render(0);
@@ -1577,7 +1623,7 @@ async function act(k) {
         .filter(Boolean);
     await save({ ...c, allow: paths("allow"), deny: paths("deny") });
   } else {
-    const format = k.startsWith("md")
+    const format = k.startsWith("pdf")?"pdf":k.startsWith("md")
       ? "md"
       : k.startsWith("zip")
         ? "zip"
@@ -1696,4 +1742,12 @@ document.addEventListener("keydown",e=>{
     e.preventDefault();
     if(launcher.open)launcher.close();else openFind();
   }
+});
+
+document.addEventListener("show-failed",()=>{
+  if(busy||!run||!document.body.classList.contains("entered"))return;
+  step=0;
+  tourBar();
+  render(0);
+  $('[data-filter-outcome="Failed"]')?.click();
 });

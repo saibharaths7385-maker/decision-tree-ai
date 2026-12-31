@@ -966,3 +966,18 @@ kbd {font:0.7rem system-ui;border:var(--edge);padding:2px 5px;border-radius:5px;
 .historyLine {padding:14px 0;border-top:var(--edge);overflow-wrap:anywhere}
 .historyLine meter {width:5rem;accent-color:var(--accent)}
 @media print {aside,header,#tour,button,#notice{display:none!important}main,section{margin:0!important;width:100%!important}.card{break-inside:avoid}}
+
+.offline {margin:10px 3.6%;font-size:.87rem;color:var(--muted)}
+.offline summary {color:var(--accent);cursor:pointer;font-weight:600}
+.offline li {margin-block:6px}
+.explain {margin-block:10px}
+button.gap {border-color:var(--accent)}
+nav button {height:auto;overflow-wrap:anywhere;white-space:normal;text-align:start}
+#findLanguage {margin-bottom:6px}
+[dir=rtl] aside {right:0;left:auto}
+[dir=rtl] code,[dir=rtl] pre,[dir=rtl] .mono,[dir=rtl] textarea {direction:ltr;text-align:left;unicode-bidi:isolate}
+[dir=rtl] .issue,[dir=rtl] .snapshot button {text-align:start}
+@media(min-width:801px){
+ [dir=rtl] main {margin-left:0;margin-right:238px}
+ [dir=rtl] body.collapsed main {margin-left:0;margin-right:72px}
+}

@@ -33,6 +33,7 @@
         <button id="preferences" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
         <button id="theme" aria-label="Toggle theme"><svg viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg></button>
       </header>
+      <details class="offline"><summary>Offline help</summary><ol id="guideHelp"></ol><p>Ctrl / Cmd + K · Alt + 1–8</p></details>
       <div id="notice" role="status"></div>
       <div id="tour" hidden tabindex="-1" aria-label="Judge guide"></div><section></section>
     </main>
@@ -50,14 +51,14 @@
           <circle cx="213" cy="135" r="13" fill="#422538" stroke="#ff8d9b"/><path d="m209 131 8 8m0-8-8 8" stroke="#ff8d9b"/>
           <circle cx="290" cy="82" r="18" fill="#17464d" stroke="#79eed2"/><path d="m282 82 6 6 10-12" stroke="#79eed2"/>
         </svg>
-        <div><h2>Every AI decision must be accountable.</h2><p>Follow a change from the original requirement to the evidence behind the result.</p></div>
+        <div dir="ltr" lang="en"><h2>Every AI decision must be accountable.</h2><p>Follow a change from the original requirement to the evidence behind the result.</p></div>
       </div>
       <div class="entry-body">
       <h1 id="welcomeTitle">DecisionTrace AI</h1>
       <p data-t="18"></p>
       <label><span data-t="8"></span><select class="locale" id="welcomeLanguage"></select></label>
       <button id="judge" data-tech="57" class="primary">Start Judge Demo</button><form id="entry" autocomplete="off">
-        <div class="demoKey"><b data-t="19"></b> · judge / trace<br><small data-t="20"></small></div>
+        <div class="demoKey"><b data-t="19"></b> · <bdi>judge / trace</bdi><br><small data-t="20"></small></div>
         <label><span data-t="21"></span><input id="username" required maxlength="32" autocapitalize="none"></label>
         <label><span data-t="22"></span><input id="pass" type="password" autocomplete="off" required maxlength="32"></label>
         <button type="button" id="reveal">Show password</button><p id="loginError" role="alert"></p>
@@ -69,7 +70,7 @@
     </dialog>
     <dialog id="settings" aria-labelledby="settingsTitle">
       <div class="flex between"><h2 id="settingsTitle" data-t="9"></h2><button id="closePrefs" aria-label="Close">×</button></div>
-      <label><span data-t="8"></span><select class="locale" id="language"></select></label>
+      <label><span data-t="8"></span><input id="findLanguage" type="search" placeholder="Search languages" aria-label="Search languages"><select class="locale" id="language"></select></label>
       <label><span data-t="10"></span><select id="palette"><option value="system" data-t="11"></option><option value="light" data-t="12"></option><option value="dark" data-t="13"></option></select></label>
       <button id="contrast" aria-pressed="false">High contrast</button>
       <div class="flex between"><span data-t="14"></span><button id="smaller" aria-label="Decrease font size">A−</button><button id="resetSize" aria-label="Reset font size"></button><button id="larger" aria-label="Increase font size">A+</button></div>
@@ -78,7 +79,7 @@
       <p id="micStatus" role="status"></p>
       <div class="flex"><button id="startMic" data-t="16"></button><button id="stopMic" data-t="17" disabled></button></div>
       <small data-tech="44">Local level test only · no recording or upload · stops after 30 seconds</small>
-      <button id="defaults">Reset display preferences</button><button id="exitDemo">Exit to welcome</button><details><summary data-tech="42">Hands-free navigation</summary><p>English shortcuts include Increase font size, Decrease font size, Switch to dark mode and Stop listening. Say one section name in the selected language. Requires an installed local speech pack. Keyboard shortcut: Alt + 1–8.</p><button id="voiceNav" data-tech="43">Listen once</button><button hidden id="cancelVoice" data-tech="15">Cancel</button><p id="voiceNote" role="status"></p></details>
+      <button id="defaults">Reset display preferences</button><button id="exitDemo">Exit to welcome</button><details><summary data-tech="42">Hands-free navigation</summary><p>English shortcuts include Show failed requirements, Increase font size, Decrease font size, Switch to dark mode and Stop listening. Say one section name in the selected language. Requires an installed local speech pack. Keyboard shortcut: Alt + 1–8.</p><button id="voiceNav" data-tech="43">Listen once</button><button hidden id="cancelVoice" data-tech="15">Cancel</button><p id="voiceNote" role="status"></p></details>
       <button id="logout" data-t="25"></button>
     </dialog>
     <script type="module" src="/static/ui.js"></script>
