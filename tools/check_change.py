@@ -41,4 +41,5 @@ if __name__ == "__main__":
         sys.exit(inspect(args.root,args.base,args.candidate,contract))
     except (Invalid, OSError, ValueError, TypeError, KeyError, AttributeError,
             IndexError, RecursionError, OverflowError):
-        sys.exit("Review unavailable. Check contract, full revisions and local Git boundaries.")
+        print("Review unavailable. Check contract, full revisions and local Git boundaries.", file=sys.stderr)
+        sys.exit(2)
